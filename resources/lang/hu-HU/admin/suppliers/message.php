@@ -1,28 +1,28 @@
 <?php
 
-return array(
+return [
 
     'deleted' => 'Törölt beszállító',
     'does_not_exist' => 'Beszállító nem létezik.',
+    'assoc_items' => 'This supplier is currently associated with at least one asset, accessory, consumable, component, license, or maintenance record and cannot be deleted. Please update those items to no longer reference this supplier and try again. ',
 
+    'create' => [
+        'error' => 'Beszállító nem lett létrehozva, próbálja meg újra.',
+        'success' => 'A szállító sikeresen létrejött.',
+    ],
 
-    'create' => array(
-        'error'   => 'Beszállító nem lett létrehozva, próbálja meg újra.',
-        'success' => 'A szállító sikeresen létrejött.'
-    ),
+    'update' => [
+        'error' => 'Szállító nem frissült, próbálkozzon újra',
+        'success' => 'Szállító sikeresen frissült.',
+    ],
 
-    'update' => array(
-        'error'   => 'Szállító nem frissült, próbálkozzon újra',
-        'success' => 'Szállító sikeresen frissült.'
-    ),
-
-    'delete' => array(
-        'confirm'   => 'Biztosan törölni szeretné ezt a szállítót?',
-        'error'   => 'A szállító törlését okozta. Kérlek próbáld újra.',
+    'delete' => [
+        'confirm' => 'Biztosan törölni szeretné ezt a szállítót?',
+        'error' => 'Hiba történt a Szállító törlése közben. Kérem, próbálja újra.',
         'success' => 'A szállító sikeresen törölve lett.',
-        'assoc_assets'	 => 'Ez a beszállító jelenleg :asset_count eszközhöz van társítva és nem törölhető. Kérem frissítse az eszközeit hogy ne hivatkozzon erre a beszállítóra és próbálja újra. ',
-        'assoc_licenses'	 => 'Ez a beszállító jelenleg :asset_count licenszhez van társítva és nem törölhető. Kérem frissítse az licenszeit hogy ne hivatkozzonak erre a beszállítóra és próbálja újra. ',
-        'assoc_maintenances'	 => 'Ez a beszállító jelenleg :asset_maintenances_count eszköz karbantartáshoz van társítva és nem törölhető. Kérem frissítse az eszköz karbantartásait hogy ne hivatkozzon erre a beszállítóra és próbálja újra. ',
-    )
+        'not_found' => 'A beszállító nem található.',
+        'bulk_success' => 'Supplier deleted successfully.|:count suppliers were deleted successfully.',
+        'partial_success' => '.',
+    ],
 
-);
+];

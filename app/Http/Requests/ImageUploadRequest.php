@@ -2,14 +2,11 @@
 
 namespace App\Http\Requests;
 
-use App\Models\SnipeModel;
-use enshrined\svgSanitize\Sanitizer;
-use Intervention\Image\Facades\Image;
+use App\Helpers\Helper;
 use App\Http\Traits\ConvertsBase64ToFiles;
+use App\Services\ImageUploadService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Exception\NotReadableException;
-use Illuminate\Support\Facades\Log;
 
 class ImageUploadRequest extends Request
 {
@@ -32,20 +29,60 @@ class ImageUploadRequest extends Request
      */
     public function rules()
     {
-       
-            return [
-                'image' => 'mimes:png,gif,jpg,jpeg,svg,bmp,svg+xml,webp,avif',
-                'avatar' => 'mimes:png,gif,jpg,jpeg,svg,bmp,svg+xml,webp,avif',
-                'favicon' => 'mimes:png,gif,jpg,jpeg,svg,bmp,svg+xml,webp,image/x-icon,image/vnd.microsoft.icon,ico',
-            ];
+        // Dimensions caps run via getimagesize() (header-read only, no raster
+        // decode), so they fire before Image::make() gets to allocate a
+        // decompressed pixel buffer. Without them, a tiny solid-color PNG
+        // with large declared dimensions decodes to many hundreds of
+        // megabytes of RGBA before resize() ever runs. SVGs are hard-skipped
+        // by the dimensions validator - they go through the sanitizer,
+        // not GD/ImageMagick.
+        //
+        // 4096x4096 (16.7MP) caps RGBA raster at ~64MB. Combined with the
+        // resize-target buffer plus GD / Imagick overhead, total peak stays
+        // comfortably under a 256MB worker memory limit. The earlier
+        // 10000x10000 cap was per-axis but the pixel budget (100MP ->
+        // ~400MB raster) could still overrun a worker on a highly-compressed
+        // image that passed the file-size check (reported by Wojciech
+        // Ciemski post-GHSA-2q8x-3vjh-f757 patch).
+        //
+        // Laravel's `max:` rule treats its argument as KIBIBYTES for file
+        // validators, not bytes. file_upload_max_size() returns bytes, so
+        // divide by 1024 and round up before interpolating or the rule is
+        // 1024x too permissive.
+        $max_kib = (int) ceil(Helper::file_upload_max_size() / 1024);
+
+        return [
+            'image' => 'mimes:png,gif,jpg,jpeg,svg,bmp,svg+xml,webp,avif|max:'.$max_kib.'|dimensions:max_width=4096,max_height=4096',
+            'avatar' => 'mimes:png,gif,jpg,jpeg,svg,bmp,svg+xml,webp,avif|max:'.$max_kib.'|dimensions:max_width=4096,max_height=4096',
+            'favicon' => 'mimes:png,gif,jpg,jpeg,svg,bmp,svg+xml,webp,image/x-icon,image/vnd.microsoft.icon,ico|max:'.$max_kib.'|dimensions:max_width=1024,max_height=1024',
+        ];
+    }
+
+    /**
+     * Per-field overrides for the `max:` rule's validation message. The
+     * default Laravel message interpolates the rule argument raw, which
+     * reads as "greater than 2048 kilobytes" with our byte-to-KiB
+     * conversion. Swap in `file_upload_max_size_readable()` output
+     * ("2M", "20M", "2G") so the user-facing message matches the
+     * configured PHP limit without exposing the raw KiB value.
+     */
+    public function messages(): array
+    {
+        $max = Helper::file_upload_max_size_readable();
+
+        return [
+            'image.max' => trans('validation.image_file_too_large', ['max' => $max]),
+            'avatar.max' => trans('validation.image_file_too_large', ['max' => $max]),
+            'favicon.max' => trans('validation.image_file_too_large', ['max' => $max]),
+        ];
     }
 
     public function response(array $errors)
     {
         return $this->redirector->back()->withInput()->withErrors($errors, $this->errorBag);
     }
-    
-    /** 
+
+    /**
      * Fields that should be traited from base64 to files
      */
     protected function base64FileKeys(): array
@@ -53,113 +90,60 @@ class ImageUploadRequest extends Request
         /**
          * image_source is here just legacy reasons. Api\AssetController
          * had it once to allow encoded image uploads.
-        */ 
+         */
         return [
+            'avatar' => 'auto',
             'image' => 'auto',
-            'image_source' => 'auto'
+            'image_source' => 'auto',
         ];
     }
 
     /**
-     * Handle and store any images attached to request
-     * @param SnipeModel $item Item the image is associated with
-     * @param string $path  location for uploaded images, defaults to uploads/plural of item type.
-     * @return SnipeModel        Target asset is being checked out to.
+     * Handle and store any images attached to this request.
+     *
+     * Thin wrapper around `ImageUploadService` so callers that already
+     * have a `FormRequest` get the file-plus-image_delete handshake
+     * for free. Every non-web caller (MCP tools, importers, Livewire)
+     * should talk to `ImageUploadService::handle()` directly.
+     *
+     * @template T of Model
+     *
+     * @param  T  $item  Item the image is associated with.
+     * @param  string  $path  Location for uploaded images, defaults to
+     *                        uploads/plural of item type.
+     * @return T
      */
-    public function handleImages($item, $w = 600, $form_fieldname = 'image', $path = null, $db_fieldname = 'image')
+    public function handleImages($item, $w = 600, $form_fieldname = 'image', $path = null, $db_fieldname = 'image'): Model
     {
-
-        $type = strtolower(class_basename(get_class($item)));
-
-        if (is_null($path)) {
-
-            $path = str_plural($type);
-
-            if ($type == 'assetmodel') {
-                $path = 'models';
-            }
-
-            if ($type == 'user') {
-                $path = 'avatars';
-            }
-        }
-
+        $file = null;
         if ($this->offsetGet($form_fieldname) instanceof UploadedFile) {
-           $image = $this->offsetGet($form_fieldname);
+            $file = $this->offsetGet($form_fieldname);
         } elseif ($this->hasFile($form_fieldname)) {
-            $image = $this->file($form_fieldname);
+            $file = $this->file($form_fieldname);
         }
 
-        if (isset($image)) {
+        if ($file !== null) {
+            return ImageUploadService::handle($file, $item, $w, $form_fieldname, $path, $db_fieldname);
+        }
 
-            if (!config('app.lock_passwords')) {
-
-                $ext = $image->guessExtension();
-                $file_name = $type.'-'.$form_fieldname.'-'.$item->id.'-'.str_random(10).'.'.$ext;
-                
-                if (($image->getMimeType() == 'image/vnd.microsoft.icon') || ($image->getMimeType() == 'image/x-icon') || ($image->getMimeType() == 'image/avif') || ($image->getMimeType() == 'image/webp')) {
-                    // If the file is an icon, webp or avif, we need to just move it since gd doesn't support resizing
-                    // icons or avif, and webp support and needs to be compiled into gd for resizing to be available
-                    Storage::disk('public')->put($path.'/'.$file_name, file_get_contents($image));
-
-                } elseif($image->getMimeType() == 'image/svg+xml') {
-                    // If the file is an SVG, we need to clean it and NOT encode it
-                    $sanitizer = new Sanitizer();
-                    $dirtySVG = file_get_contents($image->getRealPath());
-                    $cleanSVG = $sanitizer->sanitize($dirtySVG);
-
-                    try {
-                        Storage::disk('public')->put($path . '/' . $file_name, $cleanSVG);
-                    } catch (\Exception $e) {
-                        Log::debug($e);
-                    }
-                } else {
-
-                    try {
-                        $upload = Image::make($image->getRealPath())->setFileInfoFromPath($image->getRealPath())->resize(null, $w, function ($constraint) {
-                            $constraint->aspectRatio();
-                            $constraint->upsize();
-                        })->orientate();
-
-                    } catch(NotReadableException $e) {
-                        Log::debug($e);
-                        $validator = \Validator::make([], []);
-                        $validator->errors()->add($form_fieldname, trans('general.unaccepted_image_type', ['mimetype' => $image->getClientMimeType()]));
-
-                        throw new \Illuminate\Validation\ValidationException($validator);
-                    }
-
-                    // This requires a string instead of an object, so we use ($string)
-                    Storage::disk('public')->put($path.'/'.$file_name, (string) $upload->encode());
-
-                }
-
-                 // Remove Current image if exists
-                if (($item->{$form_fieldname}!='') && (Storage::disk('public')->exists($path.'/'.$item->{$db_fieldname}))) {
-                    try {
-                         Storage::disk('public')->delete($path.'/'.$item->{$form_fieldname});
-                    } catch (\Exception $e) {
-                        Log::debug('Could not delete old file. '.$path.'/'.$file_name.' does not exist?');
-                    }
-                }
-
-                $item->{$db_fieldname} = $file_name;
-            }
-
-
-        // If the user isn't uploading anything new but wants to delete their old image, do so
-        } elseif ($this->input('image_delete') == '1') {
-            Log::debug('Deleting image');
-            try {
-                Storage::disk('public')->delete($path.'/'.$item->{$db_fieldname});
-                    $item->{$db_fieldname} = null;
-            } catch (\Exception $e) {
-                Log::debug($e);
-            }
-
+        if ($this->input('image_delete') == '1') {
+            return ImageUploadService::deleteExisting($item, $path, $db_fieldname);
         }
 
         return $item;
     }
-    
+
+    /**
+     * Legacy delete path. Prefer `ImageUploadService::deleteExisting`
+     * for new callers.
+     *
+     * @template T of Model
+     *
+     * @param  T  $item
+     * @return T
+     */
+    public function deleteExistingImage($item, $path = null, $db_fieldname = 'image'): Model
+    {
+        return ImageUploadService::deleteExisting($item, $path, $db_fieldname);
+    }
 }

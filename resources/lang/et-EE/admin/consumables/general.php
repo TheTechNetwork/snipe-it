@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'Kasutaja saab tellimuse',
-    'consumable_name'                   => 'Kuluvahendi nimi',
-    'create'                            => 'Loo tarbitav',
-    'item_no'                           => 'Objekti nr',
-    'remaining' 			            => 'Alles',
-    'total' 			                => 'Kokku',
-    'update'                            => 'Muuda kuluvahendit',
-);
+return [
+    'checkout' => 'Kasutaja saab tellimuse',
+    'consumable_name' => 'Kuluvahendi nimi',
+    'create' => 'Loo tarbitav',
+    'item_no' => 'Objekti nr',
+    'remaining' => 'Alles',
+    'total' => 'Kokku',
+    'update' => 'Muuda kuluvahendit',
+    'inventory_warning' => 'Selle kulumaterjali laoseis on alla miinimumkoguse :min_count',
+    'exclude_deleted' => 'Jäta kustutatud kulumaterjalid välja',
+    'include_deleted' => 'Kaasa kustutatud kulumaterjalid',
+    'only_deleted' => 'Ainult kustutatud kulumaterjalid',
+    'mark_consumed' => 'Märgi tarbituks',
+    'bulk_consume' => 'Märgi valitud tarbituks',
+    'consumed_at' => 'Tarbitud',
+    'auto_consume_on_checkout' => 'Mark as consumed on checkout',
+    'auto_consume_on_checkout_help' => 'When enabled, every checkout of this consumable is automatically marked as consumed.',
+    'outstanding_bulk_consume_callout' => 'This consumable has :count outstanding distribution that has not been marked consumed.|This consumable has :count outstanding distributions that have not been marked consumed.',
+    'outstanding_bulk_consume_action' => 'Märgi tarbituks',
+    'mark_outstanding_consumed_bulk_label' => 'Also mark every outstanding distribution as consumed',
+    'mark_outstanding_consumed_bulk_help' => 'When enabled, every row on the selected consumables that has not yet been marked consumed gets stamped consumed now.',
+    'auto_consume_checkout_notice' => 'This consumable is set to mark every checkout as consumed immediately and will show up under the Consumed tab of the consumable.',
+];

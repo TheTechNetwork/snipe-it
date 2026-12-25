@@ -17,8 +17,10 @@ class SamlServiceProvider extends ServiceProvider
     {
         $this->app->singleton(Saml::class, Saml::class);
 
-        Route::group(['namespace'=> 'App\Http\Controllers'], function () {
-            Route::group(['prefix'=> 'saml'], function () {
+        // SAML endpoints need session middleware so SamlController's
+        // flash to /login survives the redirect.
+        Route::group(['namespace' => 'App\Http\Controllers', 'middleware' => 'web'], function () {
+            Route::group(['prefix' => 'saml'], function () {
                 Route::get(
                     'metadata',
                     [
@@ -49,10 +51,6 @@ class SamlServiceProvider extends ServiceProvider
                     'uses' => 'Auth\SamlController@login', ]
             );
 
-            Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'authorize:superuser']], function () {
-                Route::get('saml', ['as' => 'settings.saml.index', 'uses' => 'SettingsController@getSamlSettings']);
-                Route::post('saml', ['as' => 'settings.saml.save', 'uses' => 'SettingsController@postSamlSettings']);
-            });
         });
     }
 
@@ -61,7 +59,5 @@ class SamlServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function register()
-    {
-    }
+    public function register() {}
 }

@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'ユーザーにチェックアウト',
-    'consumable_name'                   => '消耗品名',
-    'create'                            => '消耗品を作成',
-    'item_no'                           => 'Item No.',
-    'remaining' 			            => '残数',
-    'total' 			                => '合計',
-    'update'                            => '消耗品を更新',
-);
+return [
+    'checkout' => 'ユーザーにチェックアウト',
+    'consumable_name' => '消耗品名',
+    'create' => '消耗品を作成',
+    'item_no' => 'Item No.',
+    'remaining' => '残数',
+    'total' => '合計',
+    'update' => '消耗品を更新',
+    'inventory_warning' => 'この消耗品の在庫数が最低在庫数（:min_count）を下回っています。',
+    'exclude_deleted' => '削除済み消耗品を除外',
+    'include_deleted' => '削除済み消耗品を含める',
+    'only_deleted' => '削除済み消耗品のみ',
+    'mark_consumed' => '消費済みにする',
+    'bulk_consume' => '選択したものを消費済みにする',
+    'consumed_at' => '消費日',
+    'auto_consume_on_checkout' => 'Mark as consumed on checkout',
+    'auto_consume_on_checkout_help' => 'When enabled, every checkout of this consumable is automatically marked as consumed.',
+    'outstanding_bulk_consume_callout' => 'This consumable has :count outstanding distribution that has not been marked consumed.|This consumable has :count outstanding distributions that have not been marked consumed.',
+    'outstanding_bulk_consume_action' => '消費済みにする',
+    'mark_outstanding_consumed_bulk_label' => 'Also mark every outstanding distribution as consumed',
+    'mark_outstanding_consumed_bulk_help' => 'When enabled, every row on the selected consumables that has not yet been marked consumed gets stamped consumed now.',
+    'auto_consume_checkout_notice' => 'This consumable is set to mark every checkout as consumed immediately and will show up under the Consumed tab of the consumable.',
+];

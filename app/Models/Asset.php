@@ -2,79 +2,152 @@
 
 namespace App\Models;
 
-use App\Events\AssetCheckedOut;
+use App\Enums\FileStorage;
+use App\Events\CheckoutableCheckedIn;
 use App\Events\CheckoutableCheckedOut;
 use App\Exceptions\CheckoutNotAllowed;
 use App\Helpers\Helper;
 use App\Http\Traits\UniqueUndeletedTrait;
+use App\Models\Builders\AssetQueryBuilder;
+use App\Models\Contracts\Checkoutable;
+use App\Models\Contracts\HasCustomFields;
+use App\Models\Contracts\Importable;
 use App\Models\Traits\Acceptable;
+use App\Models\Traits\CompanyableTrait;
+use App\Models\Traits\HasAndValidatesCustomFields;
+use App\Models\Traits\HasCalendarEvents;
+use App\Models\Traits\HasImageUpload;
+use App\Models\Traits\HasOrders;
+use App\Models\Traits\HasUploads;
+use App\Models\Traits\Loggable;
+use App\Models\Traits\NormalizesPolymorphicAssignee;
+use App\Models\Traits\Requestable;
 use App\Models\Traits\Searchable;
-use App\Presenters\Presentable;
+use App\Models\Traits\ValidatesImageColumn;
 use App\Presenters\AssetPresenter;
-use Illuminate\Support\Facades\Auth;
+use App\Presenters\Presentable;
+use App\Services\ImageUploadService;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
-use Watson\Validating\ValidatingTrait;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Model for Assets.
  *
- * @version    v1.0
+ * @version v1.0
+ *
+ * @property ?int $location_id
+ * @property \Carbon\Carbon|string|null $next_audit_date
+ * @property \Carbon\Carbon|string|null $last_audit_date
+ * @property \Carbon\Carbon|string|null $asset_eol_date
+ * @property ?int $company_id
+ * @property \Carbon\Carbon|string|null $last_checkin
+ * @property bool $requestable
+ * @property Asset|Location|User|null $assigned Current checkout target. morphTo relation named `assigned` (declared on method `assignedTo()`). Eloquent resolves the dynamic property by the morphTo name arg, not the method name, so this `@property` is distinct from `@property ... $assignedTo` written by ide-helper.
+ * @property Asset|Location|User|null $assignedTo Current checkout target. morphTo relation named `assigned` (declared on method `assignedTo()`). Eloquent resolves the dynamic property by the morphTo name arg, not the method name, so this `@property` is distinct from `@property ... $assigned` written by ide-helper.
+ *
+ * @mixin IdeHelperAsset
  */
-class Asset extends Depreciable
+class Asset extends Depreciable implements Checkoutable, HasCustomFields, Importable
 {
+    use ValidatesImageColumn;
 
     protected $presenter = AssetPresenter::class;
 
+    public static function allowedCheckoutTargetTypes(): array
+    {
+        return [User::class, Asset::class, Location::class];
+    }
+
+    // protected $with = ['model', 'adminuser', 'location', 'company'];
+
     use CompanyableTrait;
-    use HasFactory, Loggable, Requestable, Presentable, SoftDeletes, ValidatingTrait, UniqueUndeletedTrait;
+    use HasAndValidatesCustomFields;
+    use HasCalendarEvents;
+    use HasFactory;
+    use HasImageUpload;
+    use HasOrders;
+    use HasUploads;
+    use Loggable;
+    use NormalizesPolymorphicAssignee;
+    use Presentable;
+    use Requestable;
+    use SoftDeletes;
+    use UniqueUndeletedTrait;
 
     public const LOCATION = 'location';
+
     public const ASSET = 'asset';
+
     public const USER = 'user';
 
     use Acceptable;
 
     /**
-     * Run after the checkout acceptance was declined by the user
-     * 
-     * @param  User   $acceptedBy
-     * @param  string $signature
-     */ 
-    public function declinedCheckout(User $declinedBy, $signature)
+     * Tells HasOrders not to add the initial inventory record automatically.
+     */
+    protected static function shouldAutoCreateInventory(): bool
     {
-      $this->assigned_to = null;
-      $this->assigned_type = null;
-      $this->accepted = null;      
-      $this->save();        
+        return false;
+    }
+
+    public static function fileStorage(): FileStorage
+    {
+        return FileStorage::Assets;
+    }
+
+    public function custom_fieldset(): Relation
+    {
+        return $this->hasOneThrough(
+            CustomFieldset::class,
+            AssetModel::class,
+            'id', // models.id
+            'id', // custom_fieldsets.id
+            'model_id', // assets.model_id
+            'fieldset_id', // models.fieldset_id
+        )->withTrashedParents();
     }
 
     /**
-    * The database table used by the model.
-    *
-    * @var string
-    */
+     * Run after the checkout acceptance was declined by the user
+     *
+     * @param  string  $signature
+     */
+    public function declinedCheckout(User $declinedBy, $signature)
+    {
+        $this->assigned_to = null;
+        $this->assigned_type = null;
+        $this->accepted = null;
+        $this->save();
+    }
+
+    /**
+     * The database table used by the model.
+     *
+     * @var string
+     */
     protected $table = 'assets';
 
     /**
-     * Leaving this commented out, since we need to test further, but this would eager load the model relationship every single
-     * time the asset model is loaded.
-     */
-     // protected $with = ['model'];
-
-    /**
-    * Whether the model should inject it's identifier to the unique
-    * validation rules before attempting validation. If this property
-    * is not set in the model it will default to true.
-    *
+     * Whether the model should inject its identifier to the unique
+     * validation rules before attempting validation. If this property
+     * is not set in the model it will default to true.
+     *
      * @var bool
-    */
+     */
     protected $injectUniqueIdentifier = true;
 
     protected $casts = [
@@ -82,58 +155,111 @@ class Asset extends Depreciable
         'eol_explicit' => 'boolean',
         'last_checkout' => 'datetime',
         'last_checkin' => 'datetime',
-        'expected_checkin' => 'datetime:m-d-Y',
+        'expected_checkin' => 'datetime',
         'last_audit_date' => 'datetime',
         'next_audit_date' => 'datetime:m-d-Y',
-        'model_id'       => 'integer',
-        'status_id'      => 'integer',
-        'company_id'     => 'integer',
-        'location_id'    => 'integer',
+        'model_id' => 'integer',
+        'status_id' => 'integer',
+        'company_id' => 'integer',
+        'location_id' => 'integer',
         'rtd_company_id' => 'integer',
-        'supplier_id'    => 'integer',
-        'created_at'     => 'datetime',
-        'updated_at'   => 'datetime',
-        'deleted_at'  => 'datetime',
+        'supplier_id' => 'integer',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
+
+    /**
+     * location_id and company_id should store NULL when there's no
+     * assignment, never 0. Old data and previous bugs occasionally
+     * left `0` behind (empty select2 → '' → integer-cast → 0), which
+     * then breaks `exists:` validation and FMCS queries that treat
+     * NULL and 0 as different. `set` normalizes on write, `get`
+     * normalizes on read so legacy rows already storing 0 present as
+     * null at the model boundary until they're re-saved.
+     *
+     * @return Attribute<int|null, int|null>
+     */
+    protected function locationId(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => ($value === null || (int) $value === 0) ? null : (int) $value,
+            set: fn ($value) => ($value === '' || $value === null || (int) $value === 0) ? null : (int) $value,
+        );
+    }
+
+    /**
+     * @return Attribute<int|null, int|null>
+     */
+    protected function companyId(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => ($value === null || (int) $value === 0) ? null : (int) $value,
+            set: fn ($value) => ($value === '' || $value === null || (int) $value === 0) ? null : (int) $value,
+        );
+    }
+
+    /**
+     * $rules is static array syntax, so Rule::in can't be referenced
+     * at property-default time (PHP forbids method calls in property
+     * initializers). Inject the Checkoutable contract's in: list into
+     * the assigned_type rule here so HasAndValidatesCustomFields'
+     * getRules() picks it up without this model needing to override
+     * getRules() and drop the custom-field rule merge.
+     */
+    public function __construct(array $attributes = [])
+    {
+        parent::__construct($attributes);
+
+        $this->rules['assigned_type'] = array_merge(
+            $this->rules['assigned_type'] ?? [],
+            [Rule::in(static::allowedCheckoutTargetTypes())],
+        );
+    }
 
     protected $rules = [
-        'model_id'         => 'required|integer|exists:models,id,deleted_at,NULL|not_array',
-        'status_id'        => 'required|integer|exists:status_labels,id',
-        'asset_tag'        => 'required|min:1|max:255|unique_undeleted:assets,asset_tag|not_array',
-        'name'             => 'nullable|max:255',
-        'company_id'       => 'nullable|integer|exists:companies,id',
-        'warranty_months'  => 'nullable|numeric|digits_between:0,240',
-        'last_checkout'    => 'nullable|date_format:Y-m-d H:i:s',
-        'last_checkin'     => 'nullable|date_format:Y-m-d H:i:s',
-        'expected_checkin' => 'nullable|date',
-        'last_audit_date'  => 'nullable|date_format:Y-m-d H:i:s',
-        // 'next_audit_date'  => 'nullable|date|after:last_audit_date',
-        'next_audit_date'  => 'nullable|date',
-        'location_id'      => 'nullable|exists:locations,id',
-        'rtd_location_id'  => 'nullable|exists:locations,id',
-        'purchase_date'    => 'nullable|date|date_format:Y-m-d',
-        'serial'           => 'nullable|unique_undeleted:assets,serial',
-        'purchase_cost'    => 'nullable|numeric|gte:0',
-        'supplier_id'      => 'nullable|exists:suppliers,id',
-        'asset_eol_date'   => 'nullable|date',
-        'eol_explicit'     => 'nullable|boolean',
-        'byod'             => 'nullable|boolean',
-        'order_number'     => 'nullable|string|max:191',
-        'notes'            => 'nullable|string|max:65535',
-        'assigned_to'      => 'nullable|integer',
-        'requestable'      => 'nullable|boolean',
+        'model_id' => ['required', 'integer', 'exists:models,id,deleted_at,NULL', 'not_array'],
+        'status_id' => ['required', 'integer', 'exists:status_labels,id'],
+        'asset_tag' => ['required', 'min:1', 'max:255', 'unique_undeleted:assets,asset_tag', 'not_array'],
+        'name' => ['nullable', 'max:255'],
+        'company_id' => ['nullable', 'integer', 'exists:companies,id', 'fmcs_company'],
+        'warranty_months' => ['nullable', 'numeric', 'digits_between:0,240'],
+        'last_checkout' => ['nullable', 'date_format:Y-m-d H:i:s'],
+        'last_checkin' => ['nullable', 'date_format:Y-m-d H:i:s'],
+        'expected_checkin' => ['nullable', 'date'],
+        'last_audit_date' => ['nullable', 'date_format:Y-m-d H:i:s'],
+        'next_audit_date' => ['nullable', 'date'],
+        'location_id' => ['nullable', 'exists:locations,id', 'fmcs_location'],
+        'rtd_location_id' => ['nullable', 'exists:locations,id', 'fmcs_location'],
+        'purchase_date' => ['nullable', 'date', 'date_format:Y-m-d'],
+        'serial' => ['nullable', 'string', 'unique_undeleted:assets,serial'],
+        'purchase_cost' => ['nullable', 'numeric', 'gte:0', 'max:99999999999999999.99'],
+        'supplier_id' => ['nullable', 'exists:suppliers,id'],
+        'asset_eol_date' => ['nullable', 'date'],
+        'eol_explicit' => ['nullable', 'boolean'],
+        'byod' => ['nullable', 'boolean'],
+        'order_number' => ['nullable', 'string', 'max:191'],
+        'notes' => ['nullable', 'string', 'max:65535'],
+        'assigned_to' => ['nullable', 'integer', 'required_with:assigned_type'],
+        // in: list is injected dynamically in getRules() from
+        // allowedCheckoutTargetTypes() so this rule can't drift from
+        // the Checkoutable contract.
+        'assigned_type' => ['nullable', 'required_with:assigned_to'],
+        'requestable' => ['nullable', 'boolean'],
+        'assigned_user' => ['integer', 'nullable', 'exists:users,id,deleted_at,NULL'],
+        'assigned_location' => ['integer', 'nullable', 'exists:locations,id,deleted_at,NULL', 'fmcs_location'],
+        'assigned_asset' => ['integer', 'nullable', 'exists:assets,id,deleted_at,NULL'],
     ];
 
-
-  /**
-   * The attributes that are mass assignable.
-   *
-   * @var array
-   */
+    /**
+     * The attributes that are mass assignable.
+     *
+     * `image` is fillable with the ValidatesImageColumn trait enforcing the invariant at setter / save / bulk-update.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'asset_tag',
-        'assigned_to',
-        'assigned_type',
         'company_id',
         'image',
         'location_id',
@@ -156,7 +282,6 @@ class Asset extends Depreciable
         'eol_explicit',
         'last_audit_date',
         'next_audit_date',
-        'asset_eol_date',
         'last_checkin',
         'last_checkout',
     ];
@@ -169,21 +294,21 @@ class Asset extends Depreciable
      * @var array
      */
     protected $searchableAttributes = [
-      'name',
-      'asset_tag',
-      'serial',
-      'order_number',
-      'purchase_cost',
-      'notes',
-      'created_at',
-      'updated_at',
-      'purchase_date',
-      'expected_checkin',
-      'next_audit_date',
-      'last_audit_date',
-      'last_checkin',
-      'last_checkout',
-      'asset_eol_date',
+        'name',
+        'asset_tag',
+        'serial',
+        'order_number',
+        'purchase_cost',
+        'notes',
+        'created_at',
+        'updated_at',
+        'purchase_date',
+        'expected_checkin',
+        'next_audit_date',
+        'last_audit_date',
+        'last_checkin',
+        'last_checkout',
+        'asset_eol_date',
     ];
 
     /**
@@ -192,58 +317,658 @@ class Asset extends Depreciable
      * @var array
      */
     protected $searchableRelations = [
-        'assetstatus'        => ['name'],
-        'supplier'           => ['name'],
-        'company'            => ['name'],
-        'defaultLoc'         => ['name'],
-        'location'           => ['name'],
-        'model'              => ['name', 'model_number', 'eol'],
-        'model.category'     => ['name'],
-        'model.manufacturer' => ['name'],
+        'status' => ['name'],
+        'supplier' => ['name'],
+        'company' => ['name'],
+        'defaultLoc' => ['name'],
+        'location' => ['name'],
+        'model' => ['name', 'model_number', 'eol'],
+        'category' => ['name'],
+        'manufacturer' => ['name'],
+        'assigned_to' => ['name'],
+        'externalSource' => ['primary_mac', 'primary_ip', 'os', 'os_version'],
     ];
 
-    // To properly set the expected checkin as Y-m-d
+    /**
+     * Advanced-search filterable fields for the hardware index. First
+     * pass covers the direct-column FKs, booleans, numeric columns,
+     * and date columns admins commonly filter on.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function filterableFields(): array
+    {
+        return [
+            [
+                'field' => 'company',
+                'type' => 'fk',
+                'column' => 'company_id',
+                'endpoint' => 'companies',
+                'label' => trans('admin/companies/table.title'),
+            ],
+            [
+                'field' => 'model',
+                'type' => 'fk',
+                'column' => 'model_id',
+                'endpoint' => 'models',
+                'label' => trans('admin/hardware/form.model'),
+            ],
+
+            [
+                'field' => 'category',
+                'type' => 'fk',
+                'column' => null,
+                'endpoint' => 'categories/asset',
+                'label' => trans('general.category'),
+            ],
+            [
+                'field' => 'manufacturer',
+                'type' => 'fk',
+                'column' => null,
+                'endpoint' => 'manufacturers',
+                'label' => trans('general.manufacturer'),
+            ],
+            [
+                'field' => 'status',
+                'type' => 'fk',
+                'column' => 'status_id',
+                'endpoint' => 'statuslabels',
+                'label' => trans('general.status'),
+            ],
+
+            [
+                'field' => 'status_type',
+                'type' => 'enum',
+                'options' => [
+                    ['value' => 'deployable', 'label' => trans('admin/statuslabels/table.deployable')],
+                    ['value' => 'pending', 'label' => trans('admin/statuslabels/table.pending')],
+                    ['value' => 'undeployable', 'label' => trans('admin/statuslabels/table.undeployable')],
+                    ['value' => 'archived', 'label' => trans('admin/statuslabels/table.archived')],
+                ],
+                'label' => trans('admin/statuslabels/table.status_type'),
+            ],
+            [
+                'field' => 'supplier',
+                'type' => 'fk',
+                'column' => 'supplier_id',
+                'endpoint' => 'suppliers',
+                'label' => trans('general.supplier'),
+            ],
+            [
+                'field' => 'location',
+                'type' => 'fk',
+                'column' => 'location_id',
+                'endpoint' => 'locations',
+                'label' => trans('general.location'),
+            ],
+            [
+                'field' => 'rtd_location',
+                'type' => 'fk',
+                'column' => 'rtd_location_id',
+                'endpoint' => 'locations',
+                'label' => trans('admin/hardware/form.default_location'),
+            ],
+            [
+                'field' => 'created_by',
+                'type' => 'fk',
+                'column' => 'created_by',
+                'endpoint' => 'users',
+                'label' => trans('general.created_by'),
+            ],
+            // assigned_to is polymorphic  so gets three fields in the advanced search
+            [
+                'field' => 'assigned_user',
+                'type' => 'fk',
+                'column' => null,
+                'endpoint' => 'users',
+                'label' => trans('admin/hardware/table.assigned_to').' - '.trans('general.user'),
+            ],
+            [
+                'field' => 'assigned_asset',
+                'type' => 'fk',
+                'column' => null,
+                'endpoint' => 'hardware',
+                'label' => trans('admin/hardware/table.assigned_to').' - '.trans('general.asset'),
+            ],
+            [
+                'field' => 'assigned_location',
+                'type' => 'fk',
+                'column' => null,
+                'endpoint' => 'locations',
+                'label' => trans('admin/hardware/table.assigned_to').' - '.trans('general.location'),
+            ],
+            [
+                'field' => 'requestable',
+                'type' => 'boolean',
+                'label' => trans('admin/hardware/general.requestable'),
+            ],
+            [
+                'field' => 'byod',
+                'type' => 'boolean',
+                'label' => trans('general.byod'),
+            ],
+            [
+                'field' => 'purchase_cost',
+                'type' => 'numeric',
+                'label' => trans('general.purchase_cost'),
+            ],
+            [
+                'field' => 'warranty_months',
+                'type' => 'numeric',
+                'label' => trans('admin/hardware/form.warranty'),
+            ],
+            [
+                'field' => 'purchase_date',
+                'type' => 'date-range',
+                'label' => trans('general.purchase_date'),
+            ],
+            [
+                'field' => 'last_checkout',
+                'type' => 'date-range',
+                'label' => trans('admin/hardware/table.checkout_date'),
+            ],
+            [
+                'field' => 'last_checkin',
+                'type' => 'date-range',
+                'label' => trans('admin/hardware/table.last_checkin_date'),
+            ],
+            [
+                'field' => 'last_audit_date',
+                'type' => 'date-range',
+                'label' => trans('general.last_audit'),
+            ],
+            [
+                'field' => 'next_audit_date',
+                'type' => 'date-range',
+                'label' => trans('general.next_audit_date'),
+            ],
+            [
+                'field' => 'asset_eol_date',
+                'type' => 'date-range',
+                'label' => trans('admin/hardware/form.eol_date'),
+            ],
+            [
+                'field' => 'expected_checkin',
+                'type' => 'date-range',
+                'label' => trans('admin/hardware/form.expected_checkin'),
+            ],
+            // warranty_expires is purchase_date + warranty_months.
+            // Not a stored column, routed via applyCustomFilter.
+            [
+                'field' => 'warranty_expires',
+                'type' => 'date-range',
+                'label' => trans('admin/hardware/form.warranty_expires'),
+            ],
+            // age in days since purchase_date, computed via
+            // TIMESTAMPDIFF. Routed via applyCustomFilter.
+            [
+                'field' => 'age',
+                'type' => 'numeric',
+                'label' => trans('general.age_in_days'),
+            ],
+            [
+                'field' => 'licenses_count',
+                'type' => 'numeric',
+                'label' => trans('general.licenses_count'),
+            ],
+            [
+                'field' => 'components_count',
+                'type' => 'numeric',
+                'label' => trans('general.components_count'),
+            ],
+            [
+                'field' => 'maintenances_count',
+                'type' => 'numeric',
+                'label' => trans('general.maintenances_count'),
+            ],
+            [
+                'field' => 'assigned_assets_count',
+                'type' => 'numeric',
+                'label' => trans('general.assigned_assets_count'),
+            ],
+            [
+                'field' => 'created_at',
+                'type' => 'date-range',
+                'label' => trans('general.created_at'),
+            ],
+            [
+                'field' => 'updated_at',
+                'type' => 'date-range',
+                'label' => trans('general.updated_at'),
+            ],
+            ...static::customFieldFilterableWidgets(),
+        ];
+    }
+
+    /**
+     * Dynamic tail of filterableFields built from the custom_fields
+     * table. One widget per field whose fieldset is attached to at
+     * least one AssetModel. The widget type is picked from the
+     * field's `element` column (the UI widget shape):
+     *   - date_picker / datetime_picker → date-range (stored as
+     *     native date / datetime column, standard whereBetween).
+     *   - listbox / radio → enum (single stored value, whereIn
+     *     against the field_values).
+     *   - checkbox → set (multi-value stored as `implode(', ',
+     *     $values)` in AssetsController. Searchable's set-type
+     *     path uses CONCAT-wrap + positional LIKE to match each
+     *     selected token against the comma-joined storage).
+     *   - text / textarea / markdown-textarea → skipped. bs-table
+     *     auto-renders a text input for the searchable column, and
+     *     Searchable's custom-field LIKE path already handles the
+     *     filter payload. No new widget needed.
+     *
+     * This matches the shape AssetPresenter uses to emit custom
+     * field columns, so the field names (db_column) line up for
+     * carrier-matching inside the modal.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected static function customFieldFilterableWidgets(): array
+    {
+        $widgets = [];
+        $fields = CustomField::assignedToInUseFieldsets()->get();
+
+        foreach ($fields as $field) {
+            $type = match ($field->element) {
+                'date_picker', 'datetime_picker' => 'date-range',
+                'listbox', 'radio' => 'enum',
+                'checkbox' => 'set',
+                default => null,
+            };
+
+            if ($type === null) {
+                continue;
+            }
+
+            $widget = [
+                'field' => $field->db_column,
+                'type' => $type,
+                'label' => $field->name,
+            ];
+
+            if ($type === 'enum' || $type === 'set') {
+                $options = [];
+                foreach ($field->formatFieldValuesAsArray() as $value => $label) {
+                    // The accessor prepends an empty-key "Select X"
+                    // placeholder for listbox / radio. That's a form-
+                    // facing affordance, not a stored value, so drop
+                    // it from the filter widget options.
+                    if ($value === '') {
+                        continue;
+                    }
+                    $options[] = [
+                        'value' => (string) $value,
+                        'label' => (string) $label,
+                    ];
+                }
+                $widget['options'] = $options;
+            }
+
+            $widgets[] = $widget;
+        }
+
+        return $widgets;
+    }
+
+    /**
+     * Maps the field names exposed by the API / transformers to the actual
+     * Eloquent relation names used in $searchableRelations.
+     *
+     * This lets callers filter using the same key they see in API responses
+     * without needing to know the internal relation name.
+     *
+     * @var array<string, string> [ api_key => relation_name ]
+     */
+    protected $searchableRelationAliases = [
+        'status_label' => 'status',
+        'assigned_to' => 'assignedTo',
+        'model_number' => 'model',
+        'rtd_location' => 'defaultLoc',
+    ];
+
+    protected $searchableRelationColumns = [
+        'jobtitle' => ['relation' => 'assignedTo', 'column' => 'jobtitle', 'types' => [\App\Models\User::class]],
+        'employee_num' => ['relation' => 'assignedTo', 'column' => 'employee_num', 'types' => [\App\Models\User::class]],
+    ];
+
+    protected static function booted(): void
+    {
+        static::forceDeleted(function (Asset $asset) {
+            $asset->requests()->forceDelete();
+
+            // Image + Files-tab attachments wipe on hard-delete only, so
+            // a restored soft-deleted asset keeps its image and files.
+            // Attachment action_log rows get soft-deleted (not
+            // hard-deleted) so the audit trail of what was attached-
+            // and-when survives even after the parent is gone.
+            if ($asset->image) {
+                try {
+                    Storage::disk('public')->delete(FileStorage::Assets->publicPath().ImageUploadService::safeFilename($asset->image));
+                } catch (\Exception $e) {
+                    Log::info($e->getMessage());
+                }
+            }
+
+            foreach ($asset->uploads as $upload) {
+                if (($path = $upload->uploads_file_path()) !== null) {
+                    try {
+                        Storage::delete($path);
+                    } catch (\Exception $e) {
+                        Log::info($e->getMessage());
+                    }
+                }
+                $upload->delete();
+            }
+        });
+
+        static::softDeleted(function (Asset $asset) {
+            $asset->requests()->delete();
+        });
+
+        // When an asset moves between companies, its own calendar
+        // events pick up the new company_id through the HasCalendarEvents
+        // trait's updated hook, but child Maintenances resolve their
+        // calendar_events company_id from the parent asset and would
+        // otherwise keep the stale value until they themselves are
+        // touched. Cascade the re-sync here so FMCS filtering stays
+        // accurate on both the asset's and the maintenance's rows.
+        static::updated(function (Asset $asset) {
+            if (array_key_exists('company_id', $asset->getChanges())) {
+                // withoutGlobalScopes bypasses CompanyableChildScope on
+                // Maintenance so the cascade reaches every related
+                // maintenance regardless of the saving context's auth
+                // state (CLI, system jobs, cross-tenant admin saves).
+                $asset->maintenances()->withoutGlobalScopes()->get()->each(
+                    fn (Maintenance $m) => $m->forceSyncCalendarEvents(),
+                );
+            }
+        });
+    }
+
+    /**
+     * Override hook from Searchable. Routes category / manufacturer
+     * through semi-joins on the AssetModel table because those two
+     * values live on `models` rather than directly on `assets`. The
+     * "null" sentinel resolves to "assets whose model has that FK
+     * null, OR assets with no model at all" so an admin looking for
+     * uncategorized hardware sees everything that can't be assigned
+     * a category by its model.
+     *
+     * Default list queries never pay the subquery cost. Only runs
+     * when a matching filter key is on the request.
+     */
+    protected function applyCustomFilter(\Illuminate\Database\Eloquent\Builder $query, string $filterKey, string $filterValue, string $boolean = 'and'): ?\Illuminate\Database\Eloquent\Builder
+    {
+        $modelFkByKey = [
+            'category' => 'category_id',
+            'manufacturer' => 'manufacturer_id',
+        ];
+
+        if (array_key_exists($filterKey, $modelFkByKey)) {
+            $parsed = $this->parseIdsAndNullSentinel($filterValue);
+            if ($parsed === null) {
+                return null;
+            }
+            [$ids, $includeNull] = $parsed;
+            $modelFkColumn = $modelFkByKey[$filterKey];
+
+            $outerBoolean = $boolean === 'or' ? 'orWhere' : 'where';
+            $query->{$outerBoolean}(function ($nested) use ($modelFkColumn, $ids, $includeNull) {
+                if (! empty($ids)) {
+                    $nested->whereIn('assets.model_id', function ($q) use ($modelFkColumn, $ids) {
+                        $q->from('models')
+                            ->whereIn('models.'.$modelFkColumn, $ids)
+                            ->select('models.id');
+                    });
+                }
+                if ($includeNull) {
+                    $nullMatcher = function ($q) use ($modelFkColumn) {
+                        $q->whereIn('assets.model_id', function ($sub) use ($modelFkColumn) {
+                            $sub->from('models')
+                                ->whereNull('models.'.$modelFkColumn)
+                                ->select('models.id');
+                        })->orWhereNull('assets.model_id');
+                    };
+                    if (empty($ids)) {
+                        $nullMatcher($nested);
+                    } else {
+                        $nested->orWhereIn('assets.model_id', function ($sub) use ($modelFkColumn) {
+                            $sub->from('models')
+                                ->whereNull('models.'.$modelFkColumn)
+                                ->select('models.id');
+                        })->orWhereNull('assets.model_id');
+                    }
+                }
+            });
+
+            return $query;
+        }
+
+        // warranty_expires is purchase_date + warranty_months.
+        // Not a stored column, so compute inline. DATE_ADD returns
+        // NULL when either operand is NULL, and BETWEEN excludes
+        // NULLs, so assets without a purchase date or without a
+        // warranty duration naturally fall out of the match.
+        if ($filterKey === 'warranty_expires') {
+            if (! preg_match('/^(\d{4}-\d{2}-\d{2})?\.\.(\d{4}-\d{2}-\d{2})?$/', trim($filterValue), $m)) {
+                return null;
+            }
+            $start = $m[1] !== '' ? $m[1] : null;
+            $end = $m[2] !== '' ? $m[2] : null;
+            if ($start === null && $end === null) {
+                return null;
+            }
+
+            $expr = 'DATE_ADD(assets.purchase_date, INTERVAL assets.warranty_months MONTH)';
+            $outerBoolean = $boolean === 'or' ? 'orWhere' : 'where';
+            $query->{$outerBoolean}(function ($nested) use ($expr, $start, $end) {
+                if ($start !== null && $end !== null) {
+                    $nested->whereRaw("$expr BETWEEN ? AND ?", [$start, $end]);
+                } elseif ($start !== null) {
+                    $nested->whereRaw("$expr >= ?", [$start]);
+                } elseif ($end !== null) {
+                    $nested->whereRaw("$expr <= ?", [$end]);
+                }
+            });
+
+            return $query;
+        }
+
+        /*
+         * Builder sub-query per filter key. Same as the correlated
+         * subqueries in the AssetQueryBuilder order* scopes so the
+         * filter and the sort agree on what each count means. The
+         * DB::raw('count(*)') aggregate is portable across MySQL,
+         * SQLite, and Postgres. All other params are expressed
+         * via builder methods (whereColumn, where, whereNull) so
+         * Laravel handles identifier quoting and parameter binding
+         * per driver.
+         */
+        $countSubqueryBuilders = [
+            'licenses_count' => fn () => DB::table('license_seats')
+                ->select(DB::raw('count(*)'))
+                ->whereColumn('license_seats.asset_id', 'assets.id'),
+            'components_count' => fn () => DB::table('components_assets')
+                ->select(DB::raw('count(*)'))
+                ->whereColumn('components_assets.asset_id', 'assets.id'),
+            'maintenances_count' => fn () => DB::table('maintenances')
+                ->select(DB::raw('count(*)'))
+                ->whereColumn('maintenances.item_id', 'assets.id')
+                ->where('maintenances.item_type', self::class),
+            // Self-join on assets, so give the inner an alias to
+            // avoid colliding with the outer assets table name.
+            // Filter out trashed children to match the withCount
+            // closure on the controller side.
+            'assigned_assets_count' => fn () => DB::table('assets AS child_assets')
+                ->select(DB::raw('count(*)'))
+                ->whereColumn('child_assets.assigned_to', 'assets.id')
+                ->where('child_assets.assigned_type', self::class)
+                ->whereNull('child_assets.deleted_at'),
+        ];
+        if (array_key_exists($filterKey, $countSubqueryBuilders)) {
+            $bounds = $this->parseGtLtBounds($filterValue);
+            if ($bounds === null) {
+                return null;
+            }
+            [$gt, $lt] = $bounds;
+
+            $outerBoolean = $boolean === 'or' ? 'orWhere' : 'where';
+            $query->{$outerBoolean}(function ($nested) use ($countSubqueryBuilders, $filterKey, $gt, $lt) {
+                /*
+                 * parseGtLtBounds gets the threshold via a regex
+                 * on \d+(\.\d+)?, so the value is always a numeric
+                 * literal string. Wrap the threshold in DB::raw so it embeds as a
+                 * numeric literal in the SQL.
+                 */
+                if ($gt !== null) {
+                    $nested->where($countSubqueryBuilders[$filterKey](), '>', DB::raw((float) $gt));
+                }
+                if ($lt !== null) {
+                    $nested->where($countSubqueryBuilders[$filterKey](), '<', DB::raw((float) $lt));
+                }
+            });
+
+            return $query;
+        }
+
+        // age in DAYS since purchase_date. Days is the useful unit
+        // for admins who want to answer questions like "assets older
+        // than 30 days" or "purchased in the last 14." TIMESTAMPDIFF
+        // returns NULL for NULL purchase_date, so BETWEEN / > / <
+        // drop never-purchased assets automatically.
+        if ($filterKey === 'age') {
+            $bounds = $this->parseGtLtBounds($filterValue);
+            if ($bounds === null) {
+                return null;
+            }
+            [$gt, $lt] = $bounds;
+
+            $expr = 'TIMESTAMPDIFF(DAY, assets.purchase_date, NOW())';
+            $outerBoolean = $boolean === 'or' ? 'orWhere' : 'where';
+            $query->{$outerBoolean}(function ($nested) use ($expr, $gt, $lt) {
+                if ($gt !== null) {
+                    $nested->whereRaw("$expr > ?", [$gt]);
+                }
+                if ($lt !== null) {
+                    $nested->whereRaw("$expr < ?", [$lt]);
+                }
+            });
+
+            return $query;
+        }
+
+        // status_type is the fixed-enum variant of the status
+        // filter. Each selected type resolves to the set of
+        // status_label ids currently matching that category via
+        // the cached Statuslabel::idsFor() helper (deployable /
+        // pending / undeployable / archived). Multi-select unions
+        // the id sets so picking "deployable" + "pending" filters
+        // assets whose current status is in EITHER bucket.
+        if ($filterKey === 'status_type') {
+            $validTypes = ['deployable', 'pending', 'undeployable', 'archived'];
+            $requested = array_map('trim', explode(',', trim($filterValue)));
+            $types = array_values(array_intersect($validTypes, $requested));
+            if (empty($types)) {
+                return null;
+            }
+
+            $allIds = [];
+            foreach ($types as $type) {
+                $allIds = array_merge($allIds, Statuslabel::idsFor($type)->all());
+            }
+            $allIds = array_values(array_unique(array_map('intval', $allIds)));
+
+            $outerBoolean = $boolean === 'or' ? 'orWhere' : 'where';
+            if (empty($allIds)) {
+                // No status labels of any requested type exist on
+                // this install. Keep intent: zero results instead
+                // of silently dropping the filter.
+                $query->{$outerBoolean}(function ($nested) {
+                    $nested->whereRaw('1 = 0');
+                });
+            } else {
+                $whereInMethod = $boolean === 'or' ? 'orWhereIn' : 'whereIn';
+                $query->{$whereInMethod}('assets.status_id', $allIds);
+            }
+
+            return $query;
+        }
+
+        // Polymorphic assigned_to split into three per-type widgets.
+        // The query pins both `assets.assigned_type` AND
+        // `assets.assigned_to` so the id list only matches rows
+        // currently checked out to that specific class. Null
+        // sentinel resolves to `assigned_to IS NULL` (completely
+        // unassigned) regardless of which type the admin opened the
+        // sentinel from, so "not checked out to anyone" has one
+        // answer across all three dropdowns.
+        $assignedTypeByKey = [
+            'assigned_user' => User::class,
+            'assigned_asset' => self::class,
+            'assigned_location' => Location::class,
+        ];
+
+        if (array_key_exists($filterKey, $assignedTypeByKey)) {
+            $parsed = $this->parseIdsAndNullSentinel($filterValue);
+            if ($parsed === null) {
+                return null;
+            }
+            [$ids, $includeNull] = $parsed;
+            $assignedType = $assignedTypeByKey[$filterKey];
+
+            $outerBoolean = $boolean === 'or' ? 'orWhere' : 'where';
+            $query->{$outerBoolean}(function ($nested) use ($assignedType, $ids, $includeNull) {
+                if (! empty($ids)) {
+                    $nested->where(function ($q) use ($assignedType, $ids) {
+                        $q->where('assets.assigned_type', $assignedType)
+                            ->whereIn('assets.assigned_to', $ids);
+                    });
+                }
+                if ($includeNull) {
+                    if (empty($ids)) {
+                        $nested->whereNull('assets.assigned_to');
+                    } else {
+                        $nested->orWhereNull('assets.assigned_to');
+                    }
+                }
+            });
+
+            return $query;
+        }
+
+        return null;
+    }
+
     public function setExpectedCheckinAttribute($value)
     {
         if ($value == '') {
             $value = null;
         }
+        // Normalise to Y-m-d H:i:s so date-only strings ("2026-07-17") end
+        // up as valid datetime values in the DB. On MariaDB the DATETIME
+        // column would widen automatically, but SQLite (used in tests) is
+        // dynamically typed and stores the raw string, which then fails
+        // datetime BETWEEN comparisons in the DueForCheckin scope.
+        if ($value !== null && $value !== '') {
+            $value = Carbon::parse($value)->format('Y-m-d H:i:s');
+        }
         $this->attributes['expected_checkin'] = $value;
     }
 
     /**
-     * This handles the custom field validation for assets
-     *
-     * @var array
+     * FormRequests reuse getRules() without running this hook, so an omitted
+     * serial can pass request validation and still fail model validation on save.
+     * This requirement belongs to each validator, not the model's stored rules.
      */
-    public function save(array $params = [])
+    protected function withValidator(Validator $validator): void
     {
-        if ($this->model_id != '') {
-            $model = AssetModel::find($this->model_id);
-
-            if (($model) && ($model->fieldset)) {
-
-                foreach ($model->fieldset->fields as $field){
-                    if($field->format == 'BOOLEAN'){
-                        $this->{$field->db_column} = filter_var($this->{$field->db_column}, FILTER_VALIDATE_BOOLEAN);
-                    }
-                }
-
-                $this->rules += $model->fieldset->validation_rules();
-
-                if ($this->model->fieldset){
-                    foreach ($this->model->fieldset->fields as $field){
-                        if($field->format == 'BOOLEAN'){
-                            $this->{$field->db_column} = filter_var($this->{$field->db_column}, FILTER_VALIDATE_BOOLEAN);
-                        }
-                    }
-                }
-            }
-        }
-
-        return parent::save($params);
+        $validator->sometimes(
+            'serial',
+            'required',
+            fn () => (string) $this->model?->require_serial === '1',
+        );
     }
-
 
     public function getDisplayNameAttribute()
     {
@@ -252,35 +977,214 @@ class Asset extends Depreciable
 
     /**
      * Returns the warranty expiration date as Carbon object
-     * @return \Carbon|null
+     *
+     * @return Attribute<Carbon|null, never>
+     *
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
+     * `$value` is unused because this is a computed accessor - the
+     * warranty expiration is derived from purchase_date +
+     * warranty_months, not stored as its own column. Laravel's
+     * Attribute closure signature is positional though (`$value` must
+     * be the first parameter), so we can't drop it. Suppression tells
+     * PHPMD / Codacy to stop flagging.
      */
-    public function getWarrantyExpiresAttribute()
+    protected function warrantyExpires(): Attribute
     {
-        if (isset($this->attributes['warranty_months']) && isset($this->attributes['purchase_date'])) {
-            if (is_string($this->attributes['purchase_date']) || is_string($this->attributes['purchase_date'])) {
-                $purchase_date = \Carbon\Carbon::parse($this->attributes['purchase_date']);
-            } else {
-                $purchase_date = \Carbon\Carbon::instance($this->attributes['purchase_date']);
-            }
-            $purchase_date->setTime(0, 0, 0);
-
-            return $purchase_date->addMonths((int) $this->attributes['warranty_months']);
-        }
-
-        return null;
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => (! empty($attributes['warranty_months']) && ! empty($attributes['purchase_date'])) ? Carbon::parse($attributes['purchase_date'])->addMonthsNoOverflow((int) $attributes['warranty_months']) : null,
+        );
     }
 
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function warrantyExpiresFormattedDate(): Attribute
+    {
+
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => Helper::getFormattedDateObject($this->warrantyExpires, 'date', false)
+        );
+    }
+
+    /**
+     * @return Attribute<float|null, never>
+     */
+    protected function warrantyExpiresDiff(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $this->warrantyExpires ? round((Carbon::now()->diffInDays($this->warrantyExpires))) : null,
+        );
+
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function warrantyExpiresDiffForHumans(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $this->warrantyExpires ? Carbon::parse($this->warrantyExpires)->diffForHumans() : null,
+        );
+
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function lastAuditFormattedDate(): Attribute
+    {
+
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => Helper::getFormattedDateObject($this->last_audit_date, 'datetime', false)
+        );
+    }
+
+    /**
+     * @return Attribute<float|null, never>
+     */
+    protected function lastAuditDiff(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $this->warrantyExpires ? round((Carbon::now()->diffInDays($this->warrantyExpires))) : null,
+        );
+
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function lastAuditDiffForHumans(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $attributes['last_audit_date'] ? Carbon::parse($attributes['last_audit_date'])->diffForHumans() : null,
+        );
+
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function nextAuditFormattedDate(): Attribute
+    {
+
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => Helper::getFormattedDateObject($this->next_audit_date, 'date', false)
+        );
+    }
+
+    /**
+     * @return Attribute<float|null, never>
+     */
+    protected function nextAuditDiffInDays(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $attributes['next_audit_date'] ? Carbon::now()->diffInDays($attributes['next_audit_date']) : null,
+        );
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function nextAuditDiffForHumans(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $attributes['next_audit_date'] ? Carbon::parse($attributes['next_audit_date'])->diffForHumans() : null,
+        );
+
+    }
+
+    /**
+     * @return Attribute<Carbon|null, never>
+     */
+    protected function eolDate(): Attribute
+    {
+
+        return Attribute::make(
+            get: function (mixed $value, array $attributes) {
+                if ($attributes['asset_eol_date'] && $attributes['eol_explicit'] == '1') {
+                    return Carbon::parse($attributes['asset_eol_date']);
+                } elseif ($attributes['purchase_date'] && $this->model && ((int) $this->model->eol > 0)) {
+                    return Carbon::parse($attributes['purchase_date'])->addMonths((int) $this->model->eol);
+                } else {
+                    return null;
+                }
+            }
+        );
+
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function eolFormattedDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $this->eolDate ? Helper::getFormattedDateObject($this->eolDate, 'date', false) : null,
+        );
+    }
+
+    /**
+     * @return Attribute<float|null, never>
+     */
+    protected function eolDiffInDays(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $this->eolDate ? round((Carbon::now()->diffInDays(Carbon::parse($this->eolDate), false, 1))) : null,
+        );
+
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function eolDiffForHumans(): Attribute
+    {
+
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => $this->eolDate ? Carbon::parse($this->eolDate)->diffForHumans() : null,
+        );
+
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function expectedCheckinFormattedDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => array_key_exists('expected_checkin', $attributes) ? Helper::getFormattedDateObject($attributes['expected_checkin'], 'datetime', false) : null,
+        );
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function expectedCheckinDiffForHumans(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes) => array_key_exists('expected_checkin', $attributes) ? Carbon::parse($this->expected_checkin)->diffForHumans() : null,
+        );
+    }
+
+    public function isDeletable()
+    {
+
+        return Gate::allows('delete', $this)
+            && ($this->deleted_at == '');
+    }
 
     /**
      * Establishes the asset -> company relationship
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v3.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v3.0]
+     *
+     * @return Relation
      */
     public function company()
     {
-        return $this->belongsTo(\App\Models\Company::class, 'company_id');
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     /**
@@ -290,7 +1194,9 @@ class Asset extends Depreciable
      * that the status is deployable
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v3.0]
+     *
+     * @since  [v3.0]
+     *
      * @return bool
      */
     public function availableForCheckout()
@@ -300,34 +1206,51 @@ class Asset extends Depreciable
         if ((! $this->assigned_to) && (! $this->deleted_at)) {
 
             // The asset status is not archived and is deployable
-            if (($this->assetstatus) && ($this->assetstatus->archived == '0')
-                && ($this->assetstatus->deployable == '1'))
-            {
+            if (($this->status) && ($this->status->archived == '0')
+                && ($this->status->deployable == '1')
+            ) {
                 return true;
 
             }
+
+            return false;
         }
+
         return false;
     }
 
+    public function availableForCheckIn()
+    {
+        if ($this->assigned_to == '') {
+            return false;
+        }
+
+        // Deleted assets that are still checked out should always allow checkin
+        if ($this->deleted_at != '') {
+            return true;
+        }
+
+        return $this->status
+            && ($this->status->archived == '0')
+            && ($this->status->deployable == '1');
+    }
 
     /**
      * Checks the asset out to the target
      *
-     * @todo The admin parameter is never used. Can probably be removed.
+     * @param  User|int|string|null  $admin  User instance or user id. The importer threads auth()->id() (now a string via User::getAuthIdentifier()) through as the id form.
+     * @param  Carbon  $checkout_at
+     * @param  Carbon  $expected_checkin
+     * @param  string  $note
+     * @param  string|null  $name
+     * @return bool
+     * @return bool
+     *
+     *@since  [v3.0]
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @param User $user
-     * @param User $admin
-     * @param Carbon $checkout_at
-     * @param Carbon $expected_checkin
-     * @param string $note
-     * @param null $name
-     * @return bool
-     * @since [v3.0]
-     * @return bool
      */
-    public function checkOut($target, $admin = null, $checkout_at = null, $expected_checkin = null, $note = null, $name = null, $location = null)
+    public function checkOut($target, $admin = null, $checkout_at = null, $expected_checkin = null, $note = null, $name = null, $location = null, bool $signInPlace = false)
     {
         if (! $target) {
             return false;
@@ -356,22 +1279,19 @@ class Asset extends Depreciable
             }
         }
 
-        $originalValues = $this->getRawOriginal();
-
-        // attempt to detect change in value if different from today's date
-        if ($checkout_at && strpos($checkout_at, date('Y-m-d')) === false) {
-            $originalValues['action_date'] = date('Y-m-d H:i:s');
-        }
-
-        if ($this->save()) {
-            if (is_int($admin)) {
-                $checkedOutBy = User::findOrFail($admin);
-            } elseif (get_class($admin) === \App\Models\User::class) {
+        if ($this->isValid()) {
+            $checkoutLog = $this->logCheckout($note, $target, $checkout_at);
+            // Numeric-string ids are returned by User::getAuthIdentifier().
+            if (is_numeric($admin)) {
+                $checkedOutBy = User::findOrFail((int) $admin);
+            } elseif ($admin instanceof User) {
                 $checkedOutBy = $admin;
             } else {
-                $checkedOutBy = Auth::user();
+                $checkedOutBy = auth()->user();
             }
-            event(new CheckoutableCheckedOut($this, $target, $checkedOutBy, $note, $originalValues));
+            $event = (new CheckoutableCheckedOut($this, $target, $checkedOutBy, $note, 1, $signInPlace))
+                ->setCheckoutlog($checkoutLog);
+            $this->getConnection()->afterCommit(fn () => event($event));
 
             $this->increment('checkout_counter', 1);
 
@@ -382,10 +1302,113 @@ class Asset extends Depreciable
     }
 
     /**
+     * Check this asset back in. This lives on the model so everything
+     * (HTTP controllers, MCP tools, CLI commands) can call the same
+     * method and get the same behavior.
+     *
+     * Disassociates the current holder, resets location to rtd (or a
+     * provided override), releases license seats, cleans up pending
+     * Acceptance records, saves, and fires the checked-in event. The
+     * checkin_counter is incremented while saving the locked asset.
+     *
+     * @param  User|int|string|null  $admin  Actor performing the checkin. Defaults to the authed user. Accepts either a User instance or a user id (int or numeric string).
+     * @param  string|null  $note  Optional checkin note recorded on the event.
+     * @param  string|null  $checkin_at  Optional timestamp. Defaults to now.
+     * @param  int|null  $location  Optional location override. Null keeps the rtd-reset default.
+     * @param  bool  $updateDefaultLocation  When true and $location is provided, also writes rtd_location_id.
+     */
+    public function checkIn($admin = null, $note = null, $checkin_at = null, $location = null, bool $updateDefaultLocation = false): bool
+    {
+        $target = $this->assignedTo;
+        $checkin_at = $checkin_at ?? date('Y-m-d H:i:s');
+
+        $this->expected_checkin = null;
+        $this->last_checkin = $checkin_at;
+        $this->assignedTo()->dissociate();
+        $this->accepted = null;
+
+        // This bit cleans up weird data where a location_id or rtd_location_id is set to 0. This should never happen,
+        // but we've seen it in older datasets. Could maybe be a mutator instead?
+        if ($this->rtd_location_id == '0') {
+            $this->rtd_location_id = '';
+        }
+        if ($this->location_id == '0') {
+            $this->location_id = '';
+        }
+
+        $this->location_id = $this->rtd_location_id;
+
+        if ($location !== null) {
+            $this->location_id = $location;
+            if ($updateDefaultLocation) {
+                $this->rtd_location_id = $location;
+            }
+        }
+
+        // Accept string ids from auth()->id(), as checkOut() does.
+        if (is_numeric($admin)) {
+            $checkedInBy = User::findOrFail((int) $admin);
+        } elseif ($admin instanceof User) {
+            $checkedInBy = $admin;
+        } else {
+            $checkedInBy = auth()->user();
+        }
+
+        return $this->saveCheckin($target, $checkedInBy, $note, $checkin_at);
+    }
+
+    /**
+     * Save a prepared asset check-in and its related changes together.
+     */
+    public function saveCheckin(?Model $target, User $actor, ?string $note, string $checkinAt): bool
+    {
+        if ($this->isInvalid()) {
+            return false;
+        }
+
+        $save = function () use ($target, $actor, $note, $checkinAt): bool {
+            $asset = self::withTrashed()->whereKey($this->id)->lockForUpdate()->firstOrFail();
+            // Compare stored keys: the original assignee may no longer exist.
+            if ($asset->assigned_to != $this->getRawOriginal('assigned_to')
+                || $asset->assigned_type !== $this->getRawOriginal('assigned_type')) {
+                return false;
+            }
+            $asset->setRawAttributes(array_replace($asset->getAttributes(), $this->getDirty()));
+            $asset->assignedTo()->dissociate();
+            $asset->licenseseats()->get()->each(fn ($seat) => $seat->update(['assigned_to' => null]));
+            // Get all pending Acceptances for this asset and delete them
+            CheckoutAcceptance::pending()
+                ->whereHasMorph('checkoutable', [self::class], fn (Builder $query) => $query->whereKey($asset->id))
+                ->get()->each(fn ($acceptance) => $acceptance->delete());
+
+            $asset->checkin_counter++;
+            $asset->logCheckin($target, $note, $checkinAt);
+            // Update the location of any child assets
+            // Child-asset location propagation only fires on a real
+            // checkin so a status-only update on an already-checked-in
+            // parent does not drag children to its rtd_location.
+            self::where('assigned_type', self::class)->where('assigned_to', $asset->id)
+                ->update(['location_id' => $asset->location_id]);
+            $asset->getConnection()->afterCommit(fn () => event(new CheckoutableCheckedIn($asset, $target, $actor, $note, $checkinAt)));
+            $this->setRawAttributes($asset->getAttributes(), true);
+            $this->currentActionLog = $asset->currentActionLog;
+            $this->resetLogHelpers();
+
+            return true;
+        };
+
+        return $this->getConnection()->transactionLevel() > 0
+            ? $save()
+            : $this->getConnection()->transaction($save);
+    }
+
+    /**
      * Sets the detailedNameAttribute
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v3.0]
+     *
+     * @since  [v3.0]
+     *
      * @return string
      */
     public function getDetailedNameAttribute()
@@ -399,44 +1422,44 @@ class Asset extends Depreciable
         return $this->asset_tag.' - '.$this->name.' ('.$user_name.') '.($this->model) ? $this->model->name : '';
     }
 
-    /**
-     * Pulls in the validation rules
-     *
-     * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v3.0]
-     * @return array
-     */
-    public function validationRules()
+    public function manufacturer()
     {
-        return $this->rules;
+        return $this->hasOneThrough(Manufacturer::class, AssetModel::class, 'id', 'id', 'model_id', 'manufacturer_id');
     }
 
+    public function category()
+    {
+        return $this->hasOneThrough(Category::class, AssetModel::class, 'id', 'id', 'model_id', 'category_id');
+    }
 
     /**
      * Establishes the asset -> depreciation relationship
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v3.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v3.0]
+     *
+     * @return Relation
      */
     public function depreciation()
     {
-        return $this->hasOneThrough(\App\Models\Depreciation::class,\App\Models\AssetModel::class,'id','id','model_id','depreciation_id');
+        return $this->hasOneThrough(Depreciation::class, AssetModel::class, 'id', 'id', 'model_id', 'depreciation_id');
     }
-
 
     /**
      * Get components assigned to this asset
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v4.0]
+     *
+     * @return Relation
      */
     public function components()
     {
-        return $this->belongsToMany('\App\Models\Component', 'components_assets', 'asset_id', 'component_id')->withPivot('id', 'assigned_qty', 'created_at');
+        return $this->belongsToMany('\App\Models\Component', 'components_assets', 'asset_id', 'component_id')
+            ->withPivot('id', 'assigned_qty', 'created_at', 'note', 'created_by');
     }
-
 
     /**
      * Get depreciation attribute from associated asset model
@@ -444,8 +1467,10 @@ class Asset extends Depreciable
      * @todo Is this still needed?
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v4.0]
+     *
+     * @return Relation
      */
     public function get_depreciation()
     {
@@ -454,55 +1479,39 @@ class Asset extends Depreciable
         }
     }
 
-
-    /**
-     * Get uploads for this asset
-     *
-     * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
-     */
-    public function uploads()
-    {
-        return $this->hasMany('\App\Models\Actionlog', 'item_id')
-                  ->where('item_type', '=', Asset::class)
-                  ->where('action_type', '=', 'uploaded')
-                  ->whereNotNull('filename')
-                  ->orderBy('created_at', 'desc');
-    }
-
     /**
      * Determines whether the asset is checked out to a user
      *
-     * Even though we allow allow for checkout to things beyond users
+     * Even though we allow for checkout to things beyond users
      * this method is an easy way of seeing if we are checked out to a user.
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
+     *
+     * @since  [v4.0]
      */
     public function checkedOutToUser(): bool
     {
-      return $this->assignedType() === self::USER;
+        return $this->assignedType() === self::USER;
     }
 
     public function checkedOutToLocation(): bool
     {
-      return $this->assignedType() === self::LOCATION;
+        return $this->assignedType() === self::LOCATION;
     }
 
     public function checkedOutToAsset(): bool
     {
-      return $this->assignedType() === self::ASSET;
+        return $this->assignedType() === self::ASSET;
     }
 
     /**
      * Get the target this asset is checked out to
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v4.0]
      */
-    public function assignedTo()
+    public function assignedTo(): MorphTo
     {
         return $this->morphTo('assigned', 'assigned_type', 'assigned_to')->withTrashed();
     }
@@ -513,14 +1522,45 @@ class Asset extends Depreciable
      * Sigh.
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v4.0]
+     *
+     * @return Relation
      */
     public function assignedAssets()
     {
         return $this->morphMany(self::class, 'assigned', 'assigned_type', 'assigned_to')->withTrashed();
     }
 
+    /**
+     * Establishes the accessory -> asset assignment relationship
+     *
+     * @author A. Gianotto <snipe@snipe.net>
+     *
+     * @since  [v3.0]
+     *
+     * @return Relation
+     */
+    public function assignedAccessories()
+    {
+        return $this->morphMany(AccessoryCheckout::class, 'assigned', 'assigned_type', 'assigned_to')->with('accessory');
+    }
+
+    public function accessories()
+    {
+        return $this->hasManyThrough(
+            Accessory::class,
+            AccessoryCheckout::class,
+            'assigned_to',
+            'id',
+            'id',
+            'accessory_id'
+        )->where('assigned_type', self::class);
+    }
+
+    // {
+    //     return $this->morphMany(AccessoryCheckout::class, 'assigned', 'assigned_type', 'assigned_to')->withTrashed();
+    // }
 
     /**
      * Get the asset's location based on the assigned user
@@ -528,10 +1568,10 @@ class Asset extends Depreciable
      * @todo Refactor this if possible. It's awful.
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return \ArrayObject
+     *
+     * @since  [v4.0]
      */
-    public function assetLoc($iterations = 1, $first_asset = null)
+    public function assetLoc($iterations = 1, $first_asset = null): ?Location
     {
         if (! empty($this->assignedType())) {
             if ($this->assignedType() == self::ASSET) {
@@ -539,9 +1579,9 @@ class Asset extends Depreciable
                     $first_asset = $this;
                 }
                 if ($iterations > 10) {
-                    throw new \Exception('Asset assignment Loop for Asset ID: '.$first_asset->id);
+                    throw new \Exception('Asset assignment Loop for Asset ID: '.e($first_asset->id));
                 }
-                $assigned_to = self::find($this->assigned_to); //have to do this this way because otherwise it errors
+                $assigned_to = self::find($this->assigned_to); // have to do this this way because otherwise it errors
                 if ($assigned_to) {
                     return $assigned_to->assetLoc($iterations + 1, $first_asset);
                 } // Recurse until we have a final location
@@ -556,12 +1596,14 @@ class Asset extends Depreciable
                 if (($this->assignedTo) && $this->assignedTo->userLoc) {
                     return $this->assignedTo->userLoc;
                 }
-                //this makes no sense
+
+                // this makes no sense
                 return $this->defaultLoc;
 
             }
 
         }
+
         return $this->defaultLoc;
     }
 
@@ -569,28 +1611,31 @@ class Asset extends Depreciable
      * Gets the lowercased name of the type of target the asset is assigned to
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
+     *
+     * @since  [v4.0]
+     *
      * @return string
      */
     public function assignedType()
     {
-        return $this->assigned_type ? strtolower(class_basename($this->assigned_type)) : null;
+        return $this->assigned_type ? Helper::shortTypeName($this->assigned_type) : null;
     }
-
-
 
     /**
      * This is annoying, but because we don't say "assets" in our route names, we have to make an exception here
+     *
      * @todo - normalize the route names - API endpoint URLS can stay the same
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v6.1.0]
+     *
+     * @since  [v6.1.0]
+     *
      * @return string
      */
     public function targetShowRoute()
     {
         $route = str_plural($this->assignedType());
-        if ($route=='assets') {
+        if ($route == 'assets') {
             return 'hardware';
         }
 
@@ -598,17 +1643,18 @@ class Asset extends Depreciable
 
     }
 
-
     /**
      * Get the asset's location based on default RTD location
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v2.0]
+     *
+     * @return Relation
      */
     public function defaultLoc()
     {
-        return $this->belongsTo(\App\Models\Location::class, 'rtd_location_id');
+        return $this->belongsTo(Location::class, 'rtd_location_id');
     }
 
     /**
@@ -618,42 +1664,49 @@ class Asset extends Depreciable
      * and if not, check for an image uploaded to the asset model.
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
+     *
+     * @since  [v2.0]
+     *
      * @return string | false
      */
-    public function getImageUrl()
+    public function getImageUrl($path = null)
     {
         if ($this->image && ! empty($this->image)) {
-            return Storage::disk('public')->url(app('assets_upload_path').e($this->image));
+            return Storage::disk('public')->url(FileStorage::Assets->publicPath().e($this->image));
         } elseif ($this->model && ! empty($this->model->image)) {
-            return Storage::disk('public')->url(app('models_upload_path').e($this->model->image));
+            return Storage::disk('public')->url(FileStorage::Models->publicPath().e($this->model->image));
+        } elseif ($this->model?->category && ! empty($this->model->category->image)) {
+            return Storage::disk('public')->url(FileStorage::Categories->publicPath().e($this->model->category->image));
         }
 
         return false;
     }
 
-
     /**
      * Get the asset's logs
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v2.0]
+     *
+     * @return Relation
      */
     public function assetlog()
     {
-        return $this->hasMany(\App\Models\Actionlog::class, 'item_id')
-                  ->where('item_type', '=', self::class)
-                  ->orderBy('created_at', 'desc')
-                  ->withTrashed();
+        return $this->hasMany(Actionlog::class, 'item_id')
+            ->where('item_type', '=', self::class)
+            ->orderBy('created_at', 'desc')
+            ->withTrashed();
     }
 
     /**
      * Get the list of checkouts for this asset
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v2.0]
+     *
+     * @return Relation
      */
     public function checkouts()
     {
@@ -663,11 +1716,29 @@ class Asset extends Depreciable
     }
 
     /**
+     * Get the list of audits for this asset
+     *
+     * @author [A. Gianotto] [<snipe@snipe.net>]
+     *
+     * @since  [v2.0]
+     *
+     * @return Relation
+     */
+    public function audits()
+    {
+        return $this->assetlog()->where('action_type', '=', 'audit')
+            ->orderBy('created_at', 'desc')
+            ->withTrashed();
+    }
+
+    /**
      * Get the list of checkins for this asset
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v2.0]
+     *
+     * @return Relation
      */
     public function checkins()
     {
@@ -681,8 +1752,10 @@ class Asset extends Depreciable
      * Get the asset's user requests
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v2.0]
+     *
+     * @return Relation
      */
     public function userRequests()
     {
@@ -692,154 +1765,237 @@ class Asset extends Depreciable
             ->withTrashed();
     }
 
-
     /**
      * Get maintenances for this asset
      *
-     * @author  Vincent Sposato <vincent.sposato@gmail.com>
-     * @since 1.0
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
-     */
-    public function assetmaintenances()
-    {
-        return $this->hasMany(\App\Models\AssetMaintenance::class, 'asset_id')
-                  ->orderBy('created_at', 'desc');
-    }
-
-    /**
-     * Get action logs history for this asset
+     * @author Vincent Sposato <vincent.sposato@gmail.com>
      *
-     * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v1.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     * @since  1.0
+     *
+     * @return Relation
      */
-    public function adminuser()
+    public function maintenances()
     {
-        return $this->belongsTo(\App\Models\User::class, 'user_id');
+        return $this->morphMany(Maintenance::class, 'item')
+            ->orderBy('created_at', 'desc');
     }
-
-
 
     /**
      * Establishes the asset -> status relationship
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v1.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v1.0]
+     *
+     * @return Relation
      */
-    public function assetstatus()
+    public function status()
     {
-        return $this->belongsTo(\App\Models\Statuslabel::class, 'status_id');
+        return $this->belongsTo(Statuslabel::class, 'status_id');
     }
 
     /**
      * Establishes the asset -> model relationship
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v1.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v1.0]
+     *
+     * @return BelongsTo<AssetModel, $this>
      */
-    public function model()
+    public function model(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\AssetModel::class, 'model_id')->withTrashed();
+        return $this->belongsTo(AssetModel::class, 'model_id')->withTrashed();
     }
 
     /**
      * Return the assets with a warranty expiring within x days
      *
-     * @param $days
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
+     *
+     * @since  [v2.0]
+     *
      * @return mixed
      */
-    public static function getExpiringWarrantee($days = 30)
+    public static function getExpiringWarrantyOrEol($days = 30)
     {
-        $days = (is_null($days)) ? 30 : $days;
+        $now = now();
+        $end = now()->addDays($days);
 
-        return self::where('archived', '=', '0') // this can stay for right now, as `archived` defaults to 0 at the db level, but should probably be replaced with assetstatus->archived?
-            ->whereNotNull('warranty_months')
-            ->whereNotNull('purchase_date')
+        $expired_assets = self::query()
+            ->where('archived', '=', '0')
+            ->NotArchived()
             ->whereNull('deleted_at')
-            ->whereRaw('DATE_ADD(`purchase_date`,INTERVAL `warranty_months` MONTH) <= DATE(NOW() + INTERVAL '
-                                 . $days
-                                 . ' DAY) AND DATE_ADD(`purchase_date`, INTERVAL `warranty_months` MONTH) > NOW()')
-            ->orderByRaw('DATE_ADD(`purchase_date`,INTERVAL `warranty_months` MONTH)')
+            ->whereNotNull('asset_eol_date')
+            ->whereBetween('asset_eol_date', [$now, $end])
             ->get();
-    }
 
+        // Chunk the assets rather than loading every row into memory at once.
+        $expired_warranties = collect();
+        self::query()
+            ->where('archived', '=', '0')
+            ->NotArchived()
+            ->whereNull('deleted_at')
+            ->whereNotNull('purchase_date')
+            ->whereNotNull('warranty_months')
+            ->chunkById(500, function ($chunk) use ($expired_warranties, $now, $end) {
+                foreach ($chunk as $asset) {
+                    $expiration = Carbon::parse($asset->purchase_date)->addMonthsNoOverflow((int) $asset->warranty_months);
+                    if ($expiration->betweenIncluded($now, $end)) {
+                        $expired_warranties->push($asset);
+                    }
+                }
+            });
+
+        return $expired_assets->concat($expired_warranties)
+            ->unique('id')
+            ->sortBy([
+                ['asset_eol_date', 'ASC'],
+                ['purchase_date', 'ASC'],
+            ])
+            ->values();
+    }
 
     /**
      * Establishes the asset -> assigned licenses relationship
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v4.0]
+     *
+     * @return Relation
      */
     public function licenses()
     {
-        return $this->belongsToMany(\App\Models\License::class, 'license_seats', 'asset_id', 'license_id');
+        return $this->belongsToMany(License::class, 'license_seats', 'asset_id', 'license_id')->withPivot('notes', 'created_at', 'created_by');
     }
 
     /**
      * Establishes the asset -> license seats relationship
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v4.0]
+     *
+     * @return Relation
      */
     public function licenseseats()
     {
-        return $this->hasMany(\App\Models\LicenseSeat::class, 'asset_id');
+        return $this->hasMany(LicenseSeat::class, 'asset_id');
+    }
+
+    /**
+     * Sync-adapter side row: identity (source + external_id) plus
+     * last-known network / OS inventory (primary MAC / IP / OS /
+     * OS version / last seen). Nullable relation: only assets that
+     * have been synced from an adapter have a row. Kept as a hasOne
+     * for whereHas / searchable-relation query paths. The
+     * display-side accessor below merges across adapter rows for
+     * views that need all fields in one shape.
+     */
+    public function externalSource()
+    {
+        return $this->hasOne(AssetExternalSource::class);
+    }
+
+    /**
+     * All sync-adapter rows for the asset. An asset synced by more
+     * than one adapter (ABM creates it, Kandji adopts by serial and
+     * reports heartbeats) has one row per source.
+     */
+    public function externalSources(): HasMany
+    {
+        return $this->hasMany(AssetExternalSource::class);
+    }
+
+    /**
+     * Display view of adapter inventory, merged across every adapter
+     * row attached to the asset. Per field, prefers the most-
+     * recently-updated non-null value. Different adapters populate
+     * different subsets (Kandji writes last_seen / OS but not MAC,
+     * ABM writes MAC but no heartbeat), so a single-row pick would
+     * always lose one side.
+     *
+     * Returns null when the asset has no adapter rows.
+     */
+    public function getDisplayExternalSourceAttribute(): ?object
+    {
+        if ($this->externalSources->isEmpty()) {
+            return null;
+        }
+
+        $sorted = $this->externalSources->sortByDesc('updated_at');
+
+        return (object) [
+            'primary_mac' => $sorted->pluck('primary_mac')->filter()->first(),
+            'primary_ip' => $sorted->pluck('primary_ip')->filter()->first(),
+            'os' => $sorted->pluck('os')->filter()->first(),
+            'os_version' => $sorted->pluck('os_version')->filter()->first(),
+            'last_seen' => $sorted->pluck('last_seen')->filter()->first(),
+        ];
     }
 
     /**
      * Establishes the asset -> aupplier relationship
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v2.0]
+     *
+     * @return Relation
      */
     public function supplier()
     {
-        return $this->belongsTo(\App\Models\Supplier::class, 'supplier_id');
+        return $this->belongsTo(Supplier::class, 'supplier_id');
     }
 
     /**
      * Establishes the asset -> location relationship
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v2.0]
-     * @return \Illuminate\Database\Eloquent\Relations\Relation
+     *
+     * @since  [v2.0]
+     *
+     * @return Relation
      */
     public function location()
     {
-        return $this->belongsTo(\App\Models\Location::class, 'location_id');
+        return $this->belongsTo(Location::class, 'location_id');
     }
-
 
     /**
      * Get the next autoincremented asset tag
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
+     *
+     * @since  [v4.0]
+     *
      * @return string | false
      */
     public static function autoincrement_asset(int $additional_increment = 0)
     {
-        $settings = \App\Models\Setting::getSettings();
-
+        $settings = Setting::getSettings();
 
         if ($settings->auto_increment_assets == '1') {
+            // Read next_auto_tag_base straight from the DB rather than
+            // through the static Setting cache. AssetObserver::created's
+            // UPDATE is visible to the current transaction, so sibling
+            // calls in the same request still see each other's catch-up
+            // writes, and a transaction rollback (eg., a sync-adapter
+            // record whose later save fails) cleanly reverts the row so
+            // the next call picks up the committed value instead of a
+            // stale cache-inflated one (#19954).
+            $base = (int) DB::table('settings')->where('id', $settings->id)->value('next_auto_tag_base');
+
             if ($settings->zerofill_count > 0) {
-                return $settings->auto_increment_prefix.self::zerofill($settings->next_auto_tag_base + $additional_increment, $settings->zerofill_count);
+                return $settings->auto_increment_prefix.self::zerofill($base + $additional_increment, $settings->zerofill_count);
             }
 
-            return $settings->auto_increment_prefix.($settings->next_auto_tag_base + $additional_increment);
+            return $settings->auto_increment_prefix.($base + $additional_increment);
         } else {
             return false;
         }
     }
-
 
     /**
      * Get the next base number for the auto-incrementer.
@@ -847,7 +2003,9 @@ class Asset extends Depreciable
      * We'll add the zerofill and prefixes on the fly as we generate the number.
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
+     *
+     * @since  [v4.0]
+     *
      * @return int
      */
     public static function nextAutoIncrement($assets)
@@ -858,21 +2016,16 @@ class Asset extends Depreciable
         foreach ($assets as $asset) {
             $results = preg_match("/\d+$/", $asset['asset_tag'], $matches);
 
-            if ($results)
-            {
+            if ($results) {
                 $number = $matches[0];
 
-                if ($number > $max)
-                {
+                if ($number > $max) {
                     $max = $number;
                 }
             }
         }
 
-
     }
-
-
 
     /**
      * Add zerofilling based on Settings
@@ -880,7 +2033,9 @@ class Asset extends Depreciable
      * We'll add the zerofill and prefixes on the fly as we generate the number.
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
+     *
+     * @since  [v4.0]
+     *
      * @return string
      */
     public static function zerofill($num, $zerofill = 3)
@@ -893,7 +2048,9 @@ class Asset extends Depreciable
      * asset model category
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
+     *
+     * @since  [v4.0]
+     *
      * @return bool
      */
     public function checkin_email()
@@ -907,7 +2064,9 @@ class Asset extends Depreciable
      * Determine whether this asset requires acceptance by the assigned user
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
+     *
+     * @since  [v4.0]
+     *
      * @return bool
      */
     public function requireAcceptance()
@@ -916,54 +2075,83 @@ class Asset extends Depreciable
             return $this->model->category->require_acceptance;
         }
 
+        return false;
     }
-
 
     /**
      * Determine whether this asset's next audit date is before the last audit date
      *
      * @return bool
-     * @since [v6.4.1]
+     *
+     * @since  [v6.4.1]
+     *
      * @author [A. Gianotto] [<snipe@snipe.net>]
      * */
     public function checkInvalidNextAuditDate()
     {
-        if (($this->last_audit_date) && ($this->next_audit_date) && ($this->last_audit_date > $this->next_audit_date)) {
+
+        // Deliberately parse the dates as Y-m-d (without H:i:s) to compare them
+        if ($this->last_audit_date) {
+            $last = Carbon::parse($this->last_audit_date)->format('Y-m-d');
+        }
+
+        if ($this->next_audit_date) {
+            $next = Carbon::parse($this->next_audit_date)->format('Y-m-d');
+        }
+
+        if ((isset($last) && (isset($next))) && ($last > $next)) {
             return true;
         }
+
         return false;
     }
 
+    public function getComponentCost()
+    {
+        return (float) $this->components->sum('calculated_purchase_cost');
+    }
 
     /**
-     * Checks for a category-specific EULA, and if that doesn't exist,
-     * checks for a settings level EULA
-     *
-     * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v4.0]
-     * @return string | false
+     * Return EOL progress percentage (0-100), based on elapsed months since
+     * purchase date over the configured EOL window.
      */
-    public function getEula()
+    public function eolProgressPercent(): float
     {
-
-        if (($this->model) && ($this->model->category)) {
-            if ($this->model->category->eula_text) {
-                return Helper::parseEscapedMarkedown($this->model->category->eula_text);
-            } elseif ($this->model->category->use_default_eula == '1') {
-                return Helper::parseEscapedMarkedown(Setting::getSettings()->default_eula_text);
-            } else {
-                return false;
-            }
+        if (! $this->purchase_date || ! $this->asset_eol_date) {
+            return 0.0;
         }
 
-        return false;
+        return $this->calculateProgressPercent(
+            start: Carbon::parse($this->purchase_date),
+            end: Carbon::parse($this->asset_eol_date),
+        );
     }
-    public function getComponentCost(){
-        $cost = 0;
-        foreach($this->components as $component) {
-            $cost += $component->pivot->assigned_qty*$component->purchase_cost;
+
+    /**
+     * Return warranty progress percentage (0-100), based on elapsed months
+     * since purchase date over the warranty window.
+     */
+    public function warrantyProgressPercent(): float
+    {
+        if (! $this->purchase_date || ! $this->warranty_expires) {
+            return 0.0;
         }
-        return $cost;
+
+        return $this->calculateProgressPercent(
+            start: Carbon::parse($this->purchase_date),
+            end: $this->warranty_expires,
+        );
+    }
+
+    public function getAccessoryCost()
+    {
+        // purchase_cost no longer lives on the accessories parent —
+        // per-unit cost is on the last OrderItem's price, with the
+        // parent's default_purchase_cost as fallback. lastOrderDefaults()
+        // encapsulates that fallback ladder.
+        return (float) $this->accessories()
+            ->get()
+            ->sum(fn ($accessory) => (float) ($accessory->lastOrderDefaults()['unit_cost'] ?? 0));
     }
 
     /**
@@ -978,10 +2166,9 @@ class Asset extends Depreciable
      * This is kind of dumb and confusing, since we already cast it that way AND it's a date field
      * in the database, but here we are.
      *
-     * @param $value
-     * @return void
+     * @param  $value
+     * @return Attribute<string|null, string|null>
      */
-
     protected function nextAuditDate(): Attribute
     {
         return Attribute::make(
@@ -990,6 +2177,9 @@ class Asset extends Depreciable
         );
     }
 
+    /**
+     * @return Attribute<string|null, string|null>
+     */
     protected function lastAuditDate(): Attribute
     {
         return Attribute::make(
@@ -998,6 +2188,9 @@ class Asset extends Depreciable
         );
     }
 
+    /**
+     * @return Attribute<string|null, string|null>
+     */
     protected function lastCheckout(): Attribute
     {
         return Attribute::make(
@@ -1006,6 +2199,9 @@ class Asset extends Depreciable
         );
     }
 
+    /**
+     * @return Attribute<string|null, string|null>
+     */
     protected function lastCheckin(): Attribute
     {
         return Attribute::make(
@@ -1014,6 +2210,9 @@ class Asset extends Depreciable
         );
     }
 
+    /**
+     * @return Attribute<string|null, string|null>
+     */
     protected function assetEolDate(): Attribute
     {
         return Attribute::make(
@@ -1028,10 +2227,9 @@ class Asset extends Depreciable
      *
      * This will also correctly parse a 1/0 if "true"/"false" is passed.
      *
-     * @param $value
-     * @return void
+     * @param  $value
+     * @return Attribute<int, mixed>
      */
-
     protected function requestable(): Attribute
     {
         return Attribute::make(
@@ -1040,895 +2238,153 @@ class Asset extends Depreciable
         );
     }
 
-
-    /**
-    * -----------------------------------------------
-    * BEGIN QUERY SCOPES
-    * -----------------------------------------------
-    **/
-
-    /**
-     * Run additional, advanced searches.
-     *
-     * @param  \Illuminate\Database\Eloquent\Builder $query
-     * @param  array  $terms The search terms
-     * @return \Illuminate\Database\Eloquent\Builder
-     */
-    public function advancedTextSearch(Builder $query, array $terms)
+    public function journal()
     {
+        return $this->assetlog()->where('action_type', '=', 'note added')
+            ->withTrashed();
+    }
 
+    /**
+     * Run additional, advanced searches. Overrides advancedTextSearch
+     * on the Searchable trait to also search assigned user, location,
+     * and asset-to-asset checkouts.
+     *
+     * $outer carries the leftJoins (joins cannot live inside Eloquent
+     * nested-where closures). $nested carries the orWhere clauses
+     * that reference the joined columns, confining them inside the
+     * trait's scope AND group so a multi-term search cannot escape
+     * the surrounding FMCS CompanyableScope.
+     *
+     * @param  array<int, string>  $terms  The search terms
+     */
+    public function advancedTextSearch(Builder $outer, Builder $nested, array $terms): void
+    {
         /**
          * Assigned user
          */
-        $query = $query->leftJoin('users as assets_users', function ($leftJoin) {
-            $leftJoin->on('assets_users.id', '=', 'assets.assigned_to')
-                ->where('assets.assigned_type', '=', User::class);
-        });
+        $outer->leftJoin(
+            'users as assets_users', function ($leftJoin) {
+                $leftJoin->on('assets_users.id', '=', 'assets.assigned_to')
+                    ->where('assets.assigned_type', '=', User::class);
+            }
+        );
 
         foreach ($terms as $term) {
-
-            $query = $query
+            $nested
                 ->orWhere('assets_users.first_name', 'LIKE', '%'.$term.'%')
                 ->orWhere('assets_users.last_name', 'LIKE', '%'.$term.'%')
+                ->orWhere('assets_users.display_name', 'LIKE', '%'.$term.'%')
+                ->orWhere('assets_users.jobtitle', 'LIKE', '%'.$term.'%')
                 ->orWhere('assets_users.username', 'LIKE', '%'.$term.'%')
                 ->orWhere('assets_users.employee_num', 'LIKE', '%'.$term.'%')
-                ->orWhereMultipleColumns([
-                    'assets_users.first_name',
-                    'assets_users.last_name',
-                ], $term);
+                ->orWhereMultipleColumns(
+                    [
+                        'assets_users.first_name',
+                        'assets_users.last_name',
+                    ], $term
+                )
+                ->orWhereMultipleColumns(
+                    [
+                        'assets_users.last_name',
+                        'assets_users.first_name',
+                    ], $term
+                );
         }
 
         /**
          * Assigned location
          */
-        $query = $query->leftJoin('locations as assets_locations', function ($leftJoin) {
-            $leftJoin->on('assets_locations.id', '=', 'assets.assigned_to')
-                ->where('assets.assigned_type', '=', Location::class);
-        });
+        $outer->leftJoin(
+            'locations as assets_locations', function ($leftJoin) {
+                $leftJoin->on('assets_locations.id', '=', 'assets.assigned_to')
+                    ->where('assets.assigned_type', '=', Location::class);
+            }
+        );
 
         foreach ($terms as $term) {
-
-            $query = $query->orWhere('assets_locations.name', 'LIKE', '%'.$term.'%');
+            $nested->orWhere('assets_locations.name', 'LIKE', '%'.$term.'%');
         }
 
         /**
          * Assigned assets
          */
-        $query = $query->leftJoin('assets as assigned_assets', function ($leftJoin) {
-            $leftJoin->on('assigned_assets.id', '=', 'assets.assigned_to')
-                ->where('assets.assigned_type', '=', self::class);
-        });
+        $outer->leftJoin(
+            'assets as assigned_assets', function ($leftJoin) {
+                $leftJoin->on('assigned_assets.id', '=', 'assets.assigned_to')
+                    ->where('assets.assigned_type', '=', self::class);
+            }
+        );
 
         foreach ($terms as $term) {
-            $query = $query->orWhere('assigned_assets.name', 'LIKE', '%'.$term.'%');
-
+            $nested->orWhere('assigned_assets.name', 'LIKE', '%'.$term.'%');
         }
-
-        return $query;
     }
 
-
-    /**
-    * Query builder scope for hardware
-    *
-    * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-
-    public function scopeHardware($query)
+    public function calendarEventCompanyId(): ?int
     {
-        return $query->where('physical', '=', '1');
+        return $this->company_id;
     }
 
-    /**
-    * Query builder scope for pending assets
-    *
-    * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-
-    public function scopePending($query)
+    public function calendarEventDefinitions(): array
     {
-        return $query->whereHas('assetstatus', function ($query) {
-            $query->where('deployable', '=', 0)
-                ->where('pending', '=', 1)
-                ->where('archived', '=', 0);
-        });
+        // Most entries are marked all_day: true because they represent
+        // date-only obligations (an audit due on 2026-09-15, an EOL
+        // date, a warranty expiration). The mixed cast metadata on
+        // Asset (next_audit_date is 'datetime:m-d-Y', expected_checkin
+        // and last_checkout are 'datetime', asset_eol_date has no cast)
+        // means cast-based auto-detection wouldn't catch them
+        // uniformly, so the flag is explicit per entry.
+        //
+        // last_checkout is the one exception. Checkout happens at a
+        // specific moment in time, so the calendar shows it at that
+        // hour rather than as an all-day marker. The transformer's
+        // isAllDayField() reads all_day directly from this array, so
+        // flipping the flag here is all that's needed to switch the
+        // rendered event's shape.
+        return [
+            [
+                'field' => 'next_audit_date',
+                'event_type' => 'asset.audit_due',
+                'all_day' => true,
+            ],
+            [
+                'field' => 'expected_checkin',
+                'event_type' => 'asset.expected_checkin',
+                'all_day' => true,
+            ],
+            [
+                'field' => 'last_checkout',
+                'event_type' => 'asset.checkout',
+                'all_day' => false,
+            ],
+            [
+                'field' => 'asset_eol_date',
+                'event_type' => 'asset.eol',
+                'all_day' => true,
+            ],
+            [
+                'field' => 'warranty_expires',
+                'event_type' => 'asset.warranty_expiration',
+                'trigger_fields' => ['purchase_date', 'warranty_months'],
+                'all_day' => true,
+            ],
+        ];
     }
 
-
-    /**
-    * Query builder scope for searching location
-    *
-    * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-
-    public function scopeAssetsByLocation($query, $location)
+    public function newEloquentBuilder($query): AssetQueryBuilder
     {
-        return $query->where(function ($query) use ($location) {
-            $query->whereHas('assignedTo', function ($query) use ($location) {
-                $query->where([
-                    ['users.location_id', '=', $location->id],
-                    ['assets.assigned_type', '=', User::class],
-                ])->orWhere([
-                    ['locations.id', '=', $location->id],
-                    ['assets.assigned_type', '=', Location::class],
-                ])->orWhere([
-                    ['assets.rtd_location_id', '=', $location->id],
-                    ['assets.assigned_type', '=', self::class],
-                ]);
-            })->orWhere(function ($query) use ($location) {
-                $query->where('assets.rtd_location_id', '=', $location->id);
-                $query->whereNull('assets.assigned_to');
-            });
-        });
-    }
-
-
-    /**
-    * Query builder scope for RTD assets
-    *
-    * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-
-    public function scopeRTD($query)
-    {
-        return $query->whereNull('assets.assigned_to')
-                   ->whereHas('assetstatus', function ($query) {
-                       $query->where('deployable', '=', 1)
-                             ->where('pending', '=', 0)
-                             ->where('archived', '=', 0);
-                   });
-    }
-
-  /**
-   * Query builder scope for Undeployable assets
-   *
-   * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-   *
-   * @return \Illuminate\Database\Query\Builder          Modified query builder
-   */
-
-    public function scopeUndeployable($query)
-    {
-        return $query->whereHas('assetstatus', function ($query) {
-            $query->where('deployable', '=', 0)
-                ->where('pending', '=', 0)
-                ->where('archived', '=', 0);
-        });
+        return new AssetQueryBuilder($query);
     }
 
     /**
-     * Query builder scope for non-Archived assets
-     *
-     * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
+     * Determines if the asset has an orphaned assignment where the assigned target no longer exists.
+     * This occurs when:
+     * 1. assigned_to is set but assigned_type is missing/null
+     * 2. assigned_to and assigned_type are both set, but the relationship cannot be resolved (target was hard-deleted)
      */
-
-    public function scopeNotArchived($query)
+    public function hasOrphanedAssignment(): bool
     {
-        return $query->whereHas('assetstatus', function ($query) {
-            $query->where('archived', '=', 0);
-        });
+        return ($this->assigned_to && ! $this->assigned_type)
+            || ($this->assigned_to && $this->assigned_type && ! $this->assignedTo);
     }
-
-    /**
-     * Query builder scope for Assets that are due for auditing, based on the assets.next_audit_date
-     * and settings.audit_warning_days.
-     *
-     * This is/will be used in the artisan command snipeit:upcoming-audits and also
-     * for an upcoming API call for retrieving a report on assets that will need to be audited.
-     *
-     * Due for audit soon:
-     * next_audit_date greater than or equal to now (must be in the future)
-     * and (next_audit_date - threshold days) <= now ()
-     *
-     * Example:
-     * next_audit_date = May 4, 2025
-     * threshold for alerts = 30 days
-     * now = May 4, 2019
-     *
-     * @author A. Gianotto <snipe@snipe.net>
-     * @since v4.6.16
-     * @param Setting $settings
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-
-    public function scopeDueForAudit($query, $settings)
-    {
-        $interval = $settings->audit_warning_days ?? 0;
-        $today = Carbon::now();
-        $interval_date = $today->copy()->addDays($interval)->format('Y-m-d');
-
-        return $query->whereNotNull('assets.next_audit_date')
-            ->whereBetween('assets.next_audit_date', [$today->format('Y-m-d'), $interval_date])
-            ->where('assets.archived', '=', 0)
-            ->NotArchived();
-    }
-
-    /**
-     * Query builder scope for Assets that are OVERDUE for auditing, based on the assets.next_audit_date
-     * and settings.audit_warning_days. It checks to see if assets.next audit_date is before now
-     *
-     * This is/will be used in the artisan command snipeit:upcoming-audits and also
-     * for an upcoming API call for retrieving a report on overdue assets.
-     *
-     * @author A. Gianotto <snipe@snipe.net>
-     * @since v4.6.16
-     * @param Setting $settings
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-
-    public function scopeOverdueForAudit($query)
-    {
-        return $query->whereNotNull('assets.next_audit_date')
-            ->where('assets.next_audit_date', '<', Carbon::now()->format('Y-m-d'))
-            ->where('assets.archived', '=', 0)
-            ->NotArchived();
-    }
-
-    /**
-     * Query builder scope for Assets that are due for auditing OR overdue, based on the assets.next_audit_date
-     * and settings.audit_warning_days.
-     *
-     * This is/will be used in the artisan command snipeit:upcoming-audits and also
-     * for an upcoming API call for retrieving a report on assets that will need to be audited.
-     *
-     * @author A. Gianotto <snipe@snipe.net>
-     * @since v4.6.16
-     * @param Setting $settings
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-
-    public function scopeDueOrOverdueForAudit($query, $settings)
-    {
-
-        return $query->where(function ($query) {
-            $query->OverdueForAudit();
-        })->orWhere(function ($query) use ($settings) {
-            $query->DueForAudit($settings);
-        });
-    }
-
-
-    /**
-     * Query builder scope for Assets that are DUE for checkin, based on the assets.expected_checkin
-     * and settings.audit_warning_days. It checks to see if assets.expected_checkin is now
-     *
-     * @author A. Gianotto <snipe@snipe.net>
-     * @since v6.4.0
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-
-    public function scopeDueForCheckin($query, $settings)
-    {
-        $interval = $settings->audit_warning_days ?? 0;
-        $today = Carbon::now();
-        $interval_date = $today->copy()->addDays($interval)->format('Y-m-d');
-
-        return $query->whereNotNull('assets.expected_checkin')
-            ->whereBetween('assets.expected_checkin', [$today->format('Y-m-d'), $interval_date])
-            ->where('assets.archived', '=', 0)
-            ->whereNotNull('assets.assigned_to')
-            ->NotArchived();
-    }
-
-    /**
-     * Query builder scope for Assets that are overdue for checkin OR overdue
-     *
-     * @author A. Gianotto <snipe@snipe.net>
-     * @since v6.4.0
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeOverdueForCheckin($query)
-    {
-        return $query->whereNotNull('assets.expected_checkin')
-            ->where('assets.expected_checkin', '<', Carbon::now()->format('Y-m-d'))
-            ->where('assets.archived', '=', 0)
-            ->whereNotNull('assets.assigned_to')
-            ->NotArchived();
-    }
-
-    /**
-     * Query builder scope for Assets that are due for checkin OR overdue
-     *
-     * @author A. Gianotto <snipe@snipe.net>
-     * @since v6.4.0
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeDueOrOverdueForCheckin($query, $settings)
-    {
-        return $query->where(function ($query) {
-            $query->OverdueForCheckin();
-        })->orWhere(function ($query) use ($settings) {
-            $query->DueForCheckin($settings);
-        });
-    }
-
-
-    /**
-     * Query builder scope for Archived assets counting
-     *
-     * This is primarily used for the tab counters so that IF the admin
-     * has chosen to not display archived assets in their regular lists
-     * and views, it will return the correct number.
-     *
-     * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-
-    public function scopeAssetsForShow($query)
-    {
-
-        if (Setting::getSettings()->show_archived_in_list!=1) {
-            return $query->whereHas('assetstatus', function ($query) {
-                $query->where('archived', '=', 0);
-            });
-        } else {
-            return $query;
-        }
-
-    }
-
-  /**
-   * Query builder scope for Archived assets
-   *
-   * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-   *
-   * @return \Illuminate\Database\Query\Builder          Modified query builder
-   */
-
-    public function scopeArchived($query)
-    {
-        return $query->whereHas('assetstatus', function ($query) {
-            $query->where('deployable', '=', 0)
-                ->where('pending', '=', 0)
-                ->where('archived', '=', 1);
-        });
-    }
-
-  /**
-   * Query builder scope for Deployed assets
-   *
-   * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-   *
-   * @return \Illuminate\Database\Query\Builder          Modified query builder
-   */
-
-    public function scopeDeployed($query)
-    {
-        return $query->where('assigned_to', '>', '0');
-    }
-
-  /**
-   * Query builder scope for Requestable assets
-   *
-   * @param  \Illuminate\Database\Query\Builder $query Query builder instance
-   *
-   * @return \Illuminate\Database\Query\Builder          Modified query builder
-   */
-
-    public function scopeRequestableAssets($query)
-    {
-        $table = $query->getModel()->getTable();
-
-        return Company::scopeCompanyables($query->where($table.'.requestable', '=', 1))
-        ->whereHas('assetstatus', function ($query) {
-            $query->where(function ($query) {
-                $query->where('deployable', '=', 1)
-                      ->where('archived', '=', 0); // you definitely can't request something that's archived
-            })->orWhere('pending', '=', 1); // we've decided that even though an asset may be 'pending', you can still request it
-        });
-    }
-
-
-    /**
-   * scopeInModelList
-   * Get all assets in the provided listing of model ids
-   *
-   * @param       $query
-   * @param array $modelIdListing
-   *
-   * @return mixed
-   * @author  Vincent Sposato <vincent.sposato@gmail.com>
-   * @version v1.0
-   */
-    public function scopeInModelList($query, array $modelIdListing)
-    {
-        return $query->whereIn('assets.model_id', $modelIdListing);
-    }
-
-  /**
-  * Query builder scope to get not-yet-accepted assets
-  *
-  * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-  *
-  * @return \Illuminate\Database\Query\Builder          Modified query builder
-  */
-    public function scopeNotYetAccepted($query)
-    {
-        return $query->where('accepted', '=', 'pending');
-    }
-
-  /**
-  * Query builder scope to get rejected assets
-  *
-  * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-  *
-  * @return \Illuminate\Database\Query\Builder          Modified query builder
-  */
-    public function scopeRejected($query)
-    {
-        return $query->where('accepted', '=', 'rejected');
-    }
-
-
-  /**
-  * Query builder scope to get accepted assets
-  *
-  * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-  *
-  * @return \Illuminate\Database\Query\Builder          Modified query builder
-  */
-    public function scopeAccepted($query)
-    {
-        return $query->where('accepted', '=', 'accepted');
-    }
-
-    /**
-     * Query builder scope to search on text for complex Bootstrap Tables API.
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text                              $search      Search term
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeAssignedSearch($query, $search)
-    {
-        $search = explode(' OR ', $search);
-
-        return $query->leftJoin('users as assets_users', function ($leftJoin) {
-            $leftJoin->on('assets_users.id', '=', 'assets.assigned_to')
-                ->where('assets.assigned_type', '=', User::class);
-        })->leftJoin('locations as assets_locations', function ($leftJoin) {
-            $leftJoin->on('assets_locations.id', '=', 'assets.assigned_to')
-                ->where('assets.assigned_type', '=', Location::class);
-        })->leftJoin('assets as assigned_assets', function ($leftJoin) {
-            $leftJoin->on('assigned_assets.id', '=', 'assets.assigned_to')
-                ->where('assets.assigned_type', '=', self::class);
-        })->where(function ($query) use ($search) {
-            foreach ($search as $search) {
-                $query->whereHas('model', function ($query) use ($search) {
-                    $query->whereHas('category', function ($query) use ($search) {
-                        $query->where(function ($query) use ($search) {
-                            $query->where('categories.name', 'LIKE', '%'.$search.'%')
-                                ->orWhere('models.name', 'LIKE', '%'.$search.'%')
-                                ->orWhere('models.model_number', 'LIKE', '%'.$search.'%');
-                        });
-                    });
-                })->orWhereHas('model', function ($query) use ($search) {
-                    $query->whereHas('manufacturer', function ($query) use ($search) {
-                        $query->where(function ($query) use ($search) {
-                            $query->where('manufacturers.name', 'LIKE', '%'.$search.'%');
-                        });
-                    });
-                })->orWhere(function ($query) use ($search) {
-                    $query->where('assets_users.first_name', 'LIKE', '%'.$search.'%')
-                        ->orWhere('assets_users.last_name', 'LIKE', '%'.$search.'%')
-                        ->orWhereMultipleColumns([
-                            'assets_users.first_name',
-                            'assets_users.last_name',
-                        ], $search)
-                        ->orWhere('assets_users.username', 'LIKE', '%'.$search.'%')
-                        ->orWhere('assets_locations.name', 'LIKE', '%'.$search.'%')
-                        ->orWhere('assigned_assets.name', 'LIKE', '%'.$search.'%');
-                })->orWhere('assets.name', 'LIKE', '%'.$search.'%')
-                    ->orWhere('assets.asset_tag', 'LIKE', '%'.$search.'%')
-                    ->orWhere('assets.serial', 'LIKE', '%'.$search.'%')
-                    ->orWhere('assets.order_number', 'LIKE', '%'.$search.'%')
-                    ->orWhere('assets.notes', 'LIKE', '%'.$search.'%');
-            }
-
-        })->withTrashed()->whereNull('assets.deleted_at'); //workaround for laravel bug
-    }
-
-    /**
-     * Query builder scope to search the department ID of users assigned to assets
-     *
-     * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @since [v5.0]
-     * @return string | false
-     *
-     * @return \Illuminate\Database\Query\Builder Modified query builder
-     */
-    public function scopeCheckedOutToTargetInDepartment($query, $search)
-    {
-        return $query->leftJoin('users as assets_dept_users', function ($leftJoin) {
-            $leftJoin->on('assets_dept_users.id', '=', 'assets.assigned_to')
-                ->where('assets.assigned_type', '=', User::class);
-        })->where(function ($query) use ($search) {
-                    $query->where('assets_dept_users.department_id', '=', $search);
-
-        })->withTrashed()->whereNull('assets.deleted_at'); //workaround for laravel bug
-    }
-
-
-
-    /**
-     * Query builder scope to search on text filters for complex Bootstrap Tables API
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text   $filter   JSON array of search keys and terms
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeByFilter($query, $filter)
-    {
-        return $query->where(function ($query) use ($filter) {
-            foreach ($filter as $key => $search_val) {
-
-                $fieldname = str_replace('custom_fields.', '', $key);
-
-                if ($fieldname == 'asset_tag') {
-                    $query->where('assets.asset_tag', 'LIKE', '%'.$search_val.'%');
-                }
-
-                if ($fieldname == 'name') {
-                    $query->where('assets.name', 'LIKE', '%'.$search_val.'%');
-                }
-
-
-                if ($fieldname =='serial') {
-                    $query->where('assets.serial', 'LIKE', '%'.$search_val.'%');
-                }
-
-                if ($fieldname == 'purchase_date') {
-                    $query->where('assets.purchase_date', 'LIKE', '%'.$search_val.'%');
-                }
-
-                if ($fieldname == 'purchase_cost') {
-                    $query->where('assets.purchase_cost', 'LIKE', '%'.$search_val.'%');
-                }
-
-                if ($fieldname == 'notes') {
-                    $query->where('assets.notes', 'LIKE', '%'.$search_val.'%');
-                }
-
-                if ($fieldname == 'order_number') {
-                    $query->where('assets.order_number', 'LIKE', '%'.$search_val.'%');
-                }
-
-                if ($fieldname == 'status_label') {
-                    $query->whereHas('assetstatus', function ($query) use ($search_val) {
-                        $query->where('status_labels.name', 'LIKE', '%'.$search_val.'%');
-                    });
-                }
-
-                if ($fieldname == 'location') {
-                    $query->whereHas('location', function ($query) use ($search_val) {
-                        $query->where('locations.name', 'LIKE', '%'.$search_val.'%');
-                    });
-                }
-
-                if ($fieldname == 'rtd_location') {
-                    $query->whereHas('defaultLoc', function ($query) use ($search_val) {
-                        $query->where('locations.name', 'LIKE', '%'.$search_val.'%');
-                    });
-                }
-
-                if ($fieldname =='assigned_to') {
-                    $query->whereHasMorph('assignedTo', [User::class], function ($query) use ($search_val) {
-                        $query->where(function ($query) use ($search_val) {
-                            $query->where('users.first_name', 'LIKE', '%'.$search_val.'%')
-                                ->orWhere('users.last_name', 'LIKE', '%'.$search_val.'%');
-                        });
-                    });
-                }
-
-
-                if ($fieldname == 'manufacturer') {
-                    $query->whereHas('model', function ($query) use ($search_val) {
-                        $query->whereHas('manufacturer', function ($query) use ($search_val) {
-                            $query->where(function ($query) use ($search_val) {
-                                $query->where('manufacturers.name', 'LIKE', '%'.$search_val.'%');
-                            });
-                        });
-                    });
-                }
-
-                if ($fieldname == 'category') {
-                    $query->whereHas('model', function ($query) use ($search_val) {
-                        $query->whereHas('category', function ($query) use ($search_val) {
-                            $query->where(function ($query) use ($search_val) {
-                                $query->where('categories.name', 'LIKE', '%'.$search_val.'%')
-                                    ->orWhere('models.name', 'LIKE', '%'.$search_val.'%')
-                                    ->orWhere('models.model_number', 'LIKE', '%'.$search_val.'%');
-                            });
-                        });
-                    });
-                }
-
-                if ($fieldname == 'model') {
-                    $query->where(function ($query) use ($search_val) {
-                        $query->whereHas('model', function ($query) use ($search_val) {
-                            $query->where('models.name', 'LIKE', '%'.$search_val.'%');
-                        });
-                    });
-                }
-
-                if ($fieldname == 'model_number') {
-                    $query->where(function ($query) use ($search_val) {
-                        $query->whereHas('model', function ($query) use ($search_val) {
-                            $query->where('models.model_number', 'LIKE', '%'.$search_val.'%');
-                        });
-                    });
-                }
-
-
-                if ($fieldname == 'company') {
-                    $query->where(function ($query) use ($search_val) {
-                        $query->whereHas('company', function ($query) use ($search_val) {
-                            $query->where('companies.name', 'LIKE', '%'.$search_val.'%');
-                        });
-                    });
-                }
-
-                if ($fieldname == 'supplier') {
-                    $query->where(function ($query) use ($search_val) {
-                        $query->whereHas('supplier', function ($query) use ($search_val) {
-                            $query->where('suppliers.name', 'LIKE', '%'.$search_val.'%');
-                        });
-                    });
-                }
-            
-
-            /**
-             * THIS CLUNKY BIT IS VERY IMPORTANT
-             *
-             * Although inelegant, this section matters a lot when querying against fields that do not
-             * exist on the asset table. There's probably a better way to do this moving forward, for
-             * example using the Schema:: methods to determine whether or not a column actually exists,
-             * or even just using the $searchableRelations variable earlier in this file.
-             *
-             * In short, this set of statements tells the query builder to ONLY query against an
-             * actual field that's being passed if it doesn't meet known relational fields. This
-             * allows us to query custom fields directly in the assets table
-             * (regardless of their name) and *skip* any fields that we already know can only be
-             * searched through relational searches that we do earlier in this method.
-             *
-             * For example, we do not store "location" as a field on the assets table, we store
-             * that relationship through location_id on the assets table, therefore querying
-             * assets.location would fail, as that field doesn't exist -- plus we're already searching
-             * against those relationships earlier in this method.
-             *
-             * - snipe 
-             *
-             */
-
-            if (($fieldname!='category') && ($fieldname!='model_number') && ($fieldname!='rtd_location') && ($fieldname!='location') && ($fieldname!='supplier')
-                && ($fieldname!='status_label') && ($fieldname!='assigned_to') && ($fieldname!='model') && ($fieldname!='company') && ($fieldname!='manufacturer')) {
-                    $query->where('assets.'.$fieldname, 'LIKE', '%' . $search_val . '%');
-            }
-
-
-            }
-
-
-        });
-
-    }
-
-
-    /**
-    * Query builder scope to order on model
-    *
-    * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-    * @param  text                              $order       Order
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-    public function scopeOrderModels($query, $order)
-    {
-        return $query->join('models as asset_models', 'assets.model_id', '=', 'asset_models.id')->orderBy('asset_models.name', $order);
-    }
-
-    /**
-    * Query builder scope to order on model number
-    *
-    * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-    * @param  text                              $order       Order
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-    public function scopeOrderModelNumber($query, $order)
-    {
-        return $query->leftJoin('models as model_number_sort', 'assets.model_id', '=', 'model_number_sort.id')->orderBy('model_number_sort.model_number', $order);
-    }
-
-
-    /**
-    * Query builder scope to order on assigned user
-    *
-    * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-    * @param  text                              $order       Order
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-    public function scopeOrderAssigned($query, $order)
-    {
-        return $query->leftJoin('users as users_sort', 'assets.assigned_to', '=', 'users_sort.id')->select('assets.*')->orderBy('users_sort.first_name', $order)->orderBy('users_sort.last_name', $order);
-    }
-
-    /**
-    * Query builder scope to order on status
-    *
-    * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-    * @param  text                              $order       Order
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-    public function scopeOrderStatus($query, $order)
-    {
-        return $query->join('status_labels as status_sort', 'assets.status_id', '=', 'status_sort.id')->orderBy('status_sort.name', $order);
-    }
-
-    /**
-    * Query builder scope to order on company
-    *
-    * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-    * @param  text                              $order       Order
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-    public function scopeOrderCompany($query, $order)
-    {
-        return $query->leftJoin('companies as company_sort', 'assets.company_id', '=', 'company_sort.id')->orderBy('company_sort.name', $order);
-    }
-
-
-    /**
-     * Query builder scope to return results of a category
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text $order Order
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeInCategory($query, $category_id)
-    {
-        return $query->join('models as category_models', 'assets.model_id', '=', 'category_models.id')
-            ->join('categories', 'category_models.category_id', '=', 'categories.id')->where('category_models.category_id', '=', $category_id);
-    }
-
-    /**
-     * Query builder scope to return results of a manufacturer
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text $order Order
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeByManufacturer($query, $manufacturer_id)
-    {
-        return $query->join('models', 'assets.model_id', '=', 'models.id')
-            ->join('manufacturers', 'models.manufacturer_id', '=', 'manufacturers.id')->where('models.manufacturer_id', '=', $manufacturer_id);
-    }
-
-
-
-    /**
-    * Query builder scope to order on category
-    *
-    * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-    * @param  text                              $order         Order
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-    public function scopeOrderCategory($query, $order)
-    {
-        return $query->join('models as order_model_category', 'assets.model_id', '=', 'order_model_category.id')
-            ->join('categories as category_order', 'order_model_category.category_id', '=', 'category_order.id')
-            ->orderBy('category_order.name', $order);
-    }
-
-
-    /**
-     * Query builder scope to order on manufacturer
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text                              $order         Order
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeOrderManufacturer($query, $order)
-    {
-        return $query->join('models as order_asset_model', 'assets.model_id', '=', 'order_asset_model.id')
-            ->leftjoin('manufacturers as manufacturer_order', 'order_asset_model.manufacturer_id', '=', 'manufacturer_order.id')
-            ->orderBy('manufacturer_order.name', $order);
-    }
-
-   /**
-    * Query builder scope to order on location
-    *
-    * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-    * @param  text                              $order       Order
-    *
-    * @return \Illuminate\Database\Query\Builder          Modified query builder
-    */
-    public function scopeOrderLocation($query, $order)
-    {
-        return $query->leftJoin('locations as asset_locations', 'asset_locations.id', '=', 'assets.location_id')->orderBy('asset_locations.name', $order);
-    }
-
-    /**
-     * Query builder scope to order on default
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text                              $order       Order
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeOrderRtdLocation($query, $order)
-    {
-        return $query->leftJoin('locations as rtd_asset_locations', 'rtd_asset_locations.id', '=', 'assets.rtd_location_id')->orderBy('rtd_asset_locations.name', $order);
-    }
-
-
-    /**
-     * Query builder scope to order on supplier name
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text                              $order       Order
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeOrderSupplier($query, $order)
-    {
-        return $query->leftJoin('suppliers as suppliers_assets', 'assets.supplier_id', '=', 'suppliers_assets.id')->orderBy('suppliers_assets.name', $order);
-    }
-
-    /**
-     * Query builder scope to search on location ID
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text                              $search      Search term
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeByLocationId($query, $search)
-    {
-        return $query->where(function ($query) use ($search) {
-            $query->whereHas('location', function ($query) use ($search) {
-                $query->where('locations.id', '=', $search);
-            });
-        });
-
-    }
-
-
-    /**
-     * Query builder scope to search on depreciation name
-     * @param  \Illuminate\Database\Query\Builder  $query  Query builder instance
-     * @param  text                              $search      Search term
-     *
-     * @return \Illuminate\Database\Query\Builder          Modified query builder
-     */
-    public function scopeByDepreciationId($query, $search)
-    {
-        return $query->join('models', 'assets.model_id', '=', 'models.id')
-            ->join('depreciations', 'models.depreciation_id', '=', 'depreciations.id')->where('models.depreciation_id', '=', $search);
-
-    }
-
-
 }

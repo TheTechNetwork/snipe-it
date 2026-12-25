@@ -11,4 +11,3 @@ fi
 wget https://raw.githubusercontent.com/TheTechNetwork/snipe-it/master/snipeit.sh
 chmod 744 snipeit.sh
 ./snipeit.sh 2>&1 | tee -a /var/log/snipeit-install.log
-

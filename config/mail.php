@@ -8,8 +8,25 @@
  | be modified directly.
  */
 
-return [
+/*
+ | docker/docker.env is copied to .env in the container images and refers to
+ | values such as ${MAIL_ENV_USERNAME} that only exist when docker-compose supplies
+ | them. phpdotenv keeps a ${NAME} reference it cannot resolve as literal text,
+ | which would otherwise be sent as an SMTP username/password, or be read as "false"
+ | for MAIL_TLS_VERIFY_PEER (turning certificate verification off). Treat such an
+ | unresolved reference as unset.
+ */
+$envOrDefault = static function (string $key, $default = null) {
+    $value = env($key, $default);
 
+    if (is_string($value) && preg_match('/^\$\{[A-Za-z0-9_.]+\}$/', $value) === 1) {
+        return $default;
+    }
+
+    return $value;
+};
+
+return [
 
     /*
     | ***************************************************************************
@@ -46,7 +63,7 @@ return [
     |
     */
 
-    'default' =>  env('MAIL_DRIVER') != null ? env('MAIL_DRIVER') : env('MAIL_MAILER', 'smtp'),
+    'default' => env('MAIL_DRIVER') != null ? env('MAIL_DRIVER') : env('MAIL_MAILER', 'smtp'),
 
     /*
     |--------------------------------------------------------------------------
@@ -83,7 +100,6 @@ return [
             */
             'host' => env('MAIL_HOST', 'smtp.mailgun.org'),
 
-
             /*
             |--------------------------------------------------------------------------
             | SMTP Host Port
@@ -94,8 +110,8 @@ return [
             | stay compatible with the Mailgun e-mail application by default.
             |
             */
-
-            'port' => env('MAIL_PORT', 587),
+            
+            'port' => (int) env('MAIL_PORT', 587),
 
             /*
             |--------------------------------------------------------------------------
@@ -108,7 +124,7 @@ return [
             |
             */
 
-            'username' => env('MAIL_USERNAME'),
+            'username' => $envOrDefault('MAIL_USERNAME'),
 
             /*
             |--------------------------------------------------------------------------
@@ -121,7 +137,7 @@ return [
             |
             */
 
-            'password' => env('MAIL_PASSWORD'),
+            'password' => $envOrDefault('MAIL_PASSWORD'),
 
             /*
             |--------------------------------------------------------------------------
@@ -161,7 +177,22 @@ return [
             |
             */
 
-            'verify_peer' => env('MAIL_TLS_VERIFY_PEER', 1),
+            'verify_peer' => $envOrDefault('MAIL_TLS_VERIFY_PEER', 1),
+
+            /*
+            |--------------------------------------------------------------------------
+            | SMTP EHLO hostname
+            |--------------------------------------------------------------------------
+            |
+            | The name this server announces in its EHLO/HELO greeting. When it is not
+            | set, Symfony Mailer announces "[127.0.0.1]" (or the address of the local
+            | socket), which some relays, such as Google Workspace's SMTP relay, reject
+            | with a "421 4.7.0 Try again later" at EHLO time. Set MAIL_EHLO_DOMAIN to
+            | the fully qualified name of this server to avoid that.
+            |
+            */
+
+            'local_domain' => $envOrDefault('MAIL_EHLO_DOMAIN') ?: null,
 
         ],
 
@@ -223,6 +254,69 @@ return [
                 'postmark',
             ],
         ],
+        'microsoft-graph' => [
+            /*
+            |--------------------------------------------------------------------------
+            | Microsoft Graph Mailer
+            |--------------------------------------------------------------------------
+            |
+            | Uses modern app authentication for Microsoft 365 tenants instead of the
+            | less secure SMTP authenticaion.
+            |
+            | Instructions can be found here:
+            | https://learn.microsoft.com/en-us/graph/auth-register-app-v2
+            |
+            | It's also recommended that you configure RBAC to limit this application's
+            | scope to approved mailboxes.
+            | https://learn.microsoft.com/en-us/exchange/permissions-exo/application-rbac
+            |
+            */
+
+            'transport' => 'microsoft-graph',
+            /*
+            |--------------------------------------------------------------------------
+            | Entra Client ID
+            |--------------------------------------------------------------------------
+            |
+            | This can be found on the Overview page for the Entra App Registration
+            | you created for Snipe_IT.
+            |
+            */
+            'client_id' => env('MICROSOFT_GRAPH_CLIENT_ID'),
+            /*
+            |--------------------------------------------------------------------------
+            | Entra Client Secret
+            |--------------------------------------------------------------------------
+            |
+            | You will need to create a client secret for the Entra App Registration.
+            | The instructions are found at the URL above under 'Add credentials'
+            | option 2.
+            |
+            */
+            'client_secret' => env('MICROSOFT_GRAPH_CLIENT_SECRET'),
+            /*
+            |--------------------------------------------------------------------------
+            | Entra Tenant ID
+            |--------------------------------------------------------------------------
+            |
+            | This can be found on the Tenant Dashboard in Entra.
+            |
+            */
+            'tenant_id' => env('MICROSOFT_GRAPH_TENANT_ID'),
+            /*
+            |--------------------------------------------------------------------------
+            | Save to Sent Items
+            |--------------------------------------------------------------------------
+            |
+            | This controls whether or not mail sent using this driver is saved in the
+            | mailbox's Sent folder. Defaults to false.
+            |
+            */
+            'save_to_sent_items' => env(
+                'MICROSOFT_GRAPH_SAVE_TO_SENT_ITEMS',
+                false
+            ),
+        ],
     ],
 
     /*
@@ -273,6 +367,17 @@ return [
 
         'paths' => [
             resource_path('views/vendor/mail'),
+        ],
+
+        // CommonMark extensions to register on Laravel's mail Markdown parser.
+        // BlockImagesMarkdownExtension replaces the default Image renderer
+        // with a no-op that emits the alt text as plain text. Without it,
+        // user-controlled fields that reach a markdown mail template can
+        // produce <img src="/any/path"> tags. laravel-mail-auto-embed then
+        // resolves each src via file_get_contents() or curl, exfiltrating
+        // arbitrary local files or issuing internal HTTP requests.
+        'extensions' => [
+            \App\Mail\BlockImagesMarkdownExtension::class,
         ],
     ],
 

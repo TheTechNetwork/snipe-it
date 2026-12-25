@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'Checkout Consumable to User',
-    'consumable_name'                   => 'Consumable Name',
-    'create'                            => 'Create Consumable',
-    'item_no'                           => 'Item No.',
-    'remaining' 			            => 'Remaining',
-    'total' 			                => 'Celkom',
-    'update'                            => 'Update Consumable',
-);
+return [
+    'checkout' => 'Odovzdať spotrebný materiál používateľovi',
+    'consumable_name' => 'Názov spotrebného materiálu',
+    'create' => 'Pridať spotrebný materiál',
+    'item_no' => 'Položka číslo',
+    'remaining' => 'Zostáva',
+    'total' => 'Celkom',
+    'update' => 'Upraviť spotrebný materiál',
+    'inventory_warning' => 'Zostatok stavu tohto spotrebného materiálu je pod minimálnym množstvom :min_count',
+    'exclude_deleted' => 'Vylúčiť odstránený spotrebný materiál',
+    'include_deleted' => 'Zahrnúť odstránený spotrebný materiál',
+    'only_deleted' => 'Iba odstránený spotrebný materiál',
+    'mark_consumed' => 'Označiť ako spotrebované',
+    'bulk_consume' => 'Označiť vybrané ako spotrebované',
+    'consumed_at' => 'Spotrebované dňa',
+    'auto_consume_on_checkout' => 'Mark as consumed on checkout',
+    'auto_consume_on_checkout_help' => 'When enabled, every checkout of this consumable is automatically marked as consumed.',
+    'outstanding_bulk_consume_callout' => 'This consumable has :count outstanding distribution that has not been marked consumed.|This consumable has :count outstanding distributions that have not been marked consumed.',
+    'outstanding_bulk_consume_action' => 'Označiť ako spotrebované',
+    'mark_outstanding_consumed_bulk_label' => 'Also mark every outstanding distribution as consumed',
+    'mark_outstanding_consumed_bulk_help' => 'When enabled, every row on the selected consumables that has not yet been marked consumed gets stamped consumed now.',
+    'auto_consume_checkout_notice' => 'This consumable is set to mark every checkout as consumed immediately and will show up under the Consumed tab of the consumable.',
+];

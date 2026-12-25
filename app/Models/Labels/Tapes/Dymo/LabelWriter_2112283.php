@@ -2,31 +2,148 @@
 
 namespace App\Models\Labels\Tapes\Dymo;
 
+use App\Helpers\Helper;
 
 class LabelWriter_2112283 extends LabelWriter
 {
-    private const BARCODE_MARGIN =   1.80;
-    private const TAG_SIZE       =   2.80;
-    private const TITLE_SIZE     =   2.80;
-    private const TITLE_MARGIN   =   0.50;
-    private const LABEL_SIZE     =   2.80;
-    private const LABEL_MARGIN   = - 0.35;
-    private const FIELD_SIZE     =   2.80;
-    private const FIELD_MARGIN   =   0.15;
+    private const BARCODE_MARGIN = 1.80;
 
-    public function getUnit()  { return 'mm'; }
-    public function getWidth() { return 54; }
-    public function getHeight() { return 25; }
-    public function getSupportAssetTag()  { return true; }
-    public function getSupport1DBarcode() { return true; }
-    public function getSupport2DBarcode() { return true; }
-    public function getSupportFields()    { return 5; }
-    public function getSupportLogo()      { return false; }
-    public function getSupportTitle()     { return true; }
+    private const TAG_SIZE = 2.80;
 
-    public function preparePDF($pdf) {}
+    private const TITLE_SIZE = 2.80;
 
-    public function write($pdf, $record) {
+    private const TITLE_MARGIN = 0.50;
+
+    private const LABEL_SIZE = 2.80;
+
+    private const LABEL_MARGIN = -0.35;
+
+    private const FIELD_SIZE = 2.80;
+
+    private const FIELD_MARGIN = 0.15;
+
+    public function getUnit()
+    {
+        return 'mm';
+    }
+
+    public function getWidth()
+    {
+        return 54;
+    }
+
+    public function getHeight()
+    {
+        return 25;
+    }
+
+    public function getSupportAssetTag()
+    {
+        return true;
+    }
+
+    public function getSupport1DBarcode()
+    {
+        return true;
+    }
+
+    public function getSupport2DBarcode()
+    {
+        return true;
+    }
+
+    public function getSupportFields()
+    {
+        return 5;
+    }
+
+    public function getSupportLogo()
+    {
+        return false;
+    }
+
+    public function getSupportTitle()
+    {
+        return true;
+    }
+
+    public function getBarcodeMargin(): float
+    {
+        return self::BARCODE_MARGIN;
+    }
+
+    public function getTagSize(): float
+    {
+        return self::TAG_SIZE;
+    }
+
+    public function getTitleSize(): float
+    {
+        return self::TITLE_SIZE;
+    }
+
+    public function getTitleMargin(): float
+    {
+        return self::TITLE_MARGIN;
+    }
+
+    public function getLabelSize(): float
+    {
+        return self::LABEL_SIZE;
+    }
+
+    public function getLabelMargin(): float
+    {
+        return self::LABEL_MARGIN;
+    }
+
+    public function getFieldSize(): float
+    {
+        return self::FIELD_SIZE;
+    }
+
+    public function getFieldMargin(): float
+    {
+        return self::FIELD_MARGIN;
+    }
+
+    protected function getContentEditorConfig(): array
+    {
+        return [
+            'barcode_size' => self::TAG_SIZE,
+
+            'barcode1D_v_align' => 'B',
+            'barcode1D_placement' => 'text_column',
+
+            'barcode_2d_size' => 17.0,
+            'barcode2D_h_align' => 'L',
+            'barcode2D_v_align' => 'T',
+
+            'barcode_margin' => $this->getBarcodeMargin(),
+
+            'tag_font_size' => $this->getTagSize(),
+            'tag_alignment' => 'C',
+            'tag_position_mode' => 'under_barcode',
+            'tag_font' => 'freesans',
+
+            'title_font_size' => 3.8,
+            'title_margin' => $this->getTitleMargin(),
+            'title_font' => 'freesans',
+
+            'field_label_font_size' => $this->getLabelSize(),
+            'field_label_margin' => $this->getLabelMargin(),
+            'field_label_font' => 'freesans',
+
+            'field_value_font_size' => $this->getFieldSize(),
+            'field_value_margin' => $this->getFieldMargin(),
+            'field_value_font' => 'freemono',
+
+            'text_render_mode' => 'block',
+        ];
+    }
+
+    public function write($pdf, $record)
+    {
         $pa = $this->getPrintableArea();
 
         $currentX = $pa->x1;
@@ -49,35 +166,84 @@ class LabelWriter_2112283 extends LabelWriter
             );
             $currentX += $barcodeSize + self::BARCODE_MARGIN;
             $usableWidth -= $barcodeSize + self::BARCODE_MARGIN;
-        } else {
-            static::writeText(
-                $pdf, $record->get('tag'),
-                $pa->x1, $pa->y2 - self::TAG_SIZE,
-                'freesans', 'b', self::TAG_SIZE, 'R',
-                $usableWidth, self::TAG_SIZE, true, 0
-            );
         }
 
-        if ($record->has('title')) {
+        $title = $record->has('title') ? $record->get('title') : null;
+        $fields = $record->get('fields');
+        $maxFields = $this->getSupportFields();
+        $fields = collect($fields);
+        if ($title) {
+            $maxFields = max(0, $maxFields - 1); // title consumes one row’s worth of space
+        }
+
+        $fields = $fields->take($maxFields)->values();
+
+        $usableHeight = $pa->h
+            - self::TAG_SIZE           // bottom tag text
+            - self::BARCODE_MARGIN;    // gap between fields and 1D
+
+        $field_layout = Helper::labelFieldLayoutScaling(
+            pdf: $pdf,
+            fields: $fields,
+            currentX: $currentX,
+            usableWidth: $usableWidth,
+            usableHeight: $usableHeight,
+            baseLabelSize: self::LABEL_SIZE,
+            baseFieldSize: self::FIELD_SIZE,
+            baseFieldMargin: self::FIELD_MARGIN,
+            title: $title,
+            baseTitleSize: self::TITLE_SIZE,
+            baseTitleMargin: self::TITLE_MARGIN,
+            baseLabelPadding: 1.5,
+            baseGap: 1.5,
+            maxScale: 1.8,
+            labelFont: 'freesans',
+        );
+
+        if ($field_layout['hasTitle']) {
             static::writeText(
-                $pdf, $record->get('title'),
+                $pdf, $title,
                 $currentX, $currentY,
-                'freesans', 'b', self::TITLE_SIZE, 'L',
-                $usableWidth, self::TITLE_SIZE, true, 0
+                'freesans', 'b', $field_layout['titleSize'], 'L',
+                $usableWidth, $field_layout['titleSize'], true, 0
             );
-            $currentY += self::TITLE_SIZE + self::TITLE_MARGIN;
+            $currentY += $field_layout['titleAdvance'];
         }
+        foreach ($fields as $field) {
+            $rawLabel = $field['label'] ?? null;
+            $value = (string) ($field['value'] ?? '');
 
-        foreach ($record->get('fields') as $field) {
+            // No label: value takes the whole row
+            if (! is_string($rawLabel) || trim($rawLabel) === '') {
+                static::writeText(
+                    $pdf, $value,
+                    $currentX, $currentY,
+                    'freemono', 'B', $field_layout['fieldSize'], 'L',
+                    $usableWidth, $field_layout['rowAdvance'], true, 0, 0.01
+                );
+
+                $currentY += $field_layout['rowAdvance'];
+
+                continue;
+            }
+
+            $labelText = rtrim($field['label'], ':').':';
+
             static::writeText(
-                $pdf, (($field['label']) ? $field['label'].' ' : '') . $field['value'],
+                $pdf, $labelText,
                 $currentX, $currentY,
-                'freesans', '', self::FIELD_SIZE, 'L',
-                $usableWidth, self::FIELD_SIZE, true, 0, 0.3
+                'freesans', '', $field_layout['labelSize'], 'L',
+                $field_layout['labelWidth'], $field_layout['rowAdvance'], true,
             );
-            $currentY += self::FIELD_SIZE + self::FIELD_MARGIN;
-        }
 
+            static::writeText(
+                $pdf, $field['value'],
+                $field_layout['valueX'], $currentY,
+                'freemono', 'B', $field_layout['fieldSize'], 'L',
+                $field_layout['valueWidth'], $field_layout['rowAdvance'], true, 0, 0.01
+            );
+            $currentY += $field_layout['rowAdvance'];
+        }
         if ($record->has('barcode1d')) {
             static::write1DBarcode(
                 $pdf, $record->get('barcode1d')->content, $record->get('barcode1d')->type,
@@ -85,5 +251,4 @@ class LabelWriter_2112283 extends LabelWriter
             );
         }
     }
-
 }

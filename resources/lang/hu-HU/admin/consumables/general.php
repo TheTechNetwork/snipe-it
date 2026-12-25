@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'Checkout Felhasználónak szállítható',
-    'consumable_name'                   => 'Kellék Neve',
-    'create'                            => 'Kellék létrehozva',
-    'item_no'                           => 'Cikkszám.',
-    'remaining' 			            => 'Fennmaradó',
-    'total' 			                => 'Összesen',
-    'update'                            => 'Kellék frissítése',
-);
+return [
+    'checkout' => 'Checkout Felhasználónak szállítható',
+    'consumable_name' => 'Fogyóeszköz Neve',
+    'create' => 'Fogyóeszköz létrehozása',
+    'item_no' => 'Cikkszám.',
+    'remaining' => 'Fennmaradó',
+    'total' => 'Összesen',
+    'update' => 'Fogyóeszköz frissítése',
+    'inventory_warning' => 'Ennek a fogyóeszköznek a készlete alacsonyabb a megadott minimum szintnél: :min_count',
+    'exclude_deleted' => 'Törölt fogyóeszközök kihagyása',
+    'include_deleted' => 'Törölt fogyóeszközök mutatása',
+    'only_deleted' => 'Kizárólag törölt fogyóeszközök',
+    'mark_consumed' => 'Megjelölés felhasználtként',
+    'bulk_consume' => 'Kijelöltek megjelölése felhasználtként',
+    'consumed_at' => 'Felhasználva',
+    'auto_consume_on_checkout' => 'Kiadáskor megjelölés felhasználtként',
+    'auto_consume_on_checkout_help' => 'Ha be van kapcsolva, ez a fogyóeszköz minden kiadáskor automatikusan felhasználtnak lesz jelölve.',
+    'outstanding_bulk_consume_callout' => 'Ebből a fogyóeszközből :count fel nem használt egység van.|Ebből a fogyóeszközből :count fel nem használt egység van.',
+    'outstanding_bulk_consume_action' => 'Megjelölés felhasználtként',
+    'mark_outstanding_consumed_bulk_label' => 'Minden maradék egység megjelölése felhasználtként',
+    'mark_outstanding_consumed_bulk_help' => 'Ha be van kapcsolva, a kiválasztott fogyóeszközök minden eddig fel nem használt egysége most meg lesz jelölve felhasználtként.',
+    'auto_consume_checkout_notice' => 'Ennek a fogyóeszköznek minden kiadása azonnal felhasználtnak van jelölve, és a felhasznált lapon látható a fogyóeszköznél.',
+];

@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'Checkout Consumable to User',
-    'consumable_name'                   => 'Naziv potrošnog materijala',
-    'create'                            => 'Kreiraj potrošni materijal',
-    'item_no'                           => 'Stavka Br.',
-    'remaining' 			            => 'Preostalo',
-    'total' 			                => 'Ukupno',
-    'update'                            => 'Ažuriraj potrošni materijal',
-);
+return [
+    'checkout' => 'Checkout Consumable to User',
+    'consumable_name' => 'Naziv potrošnog materijala',
+    'create' => 'Kreiraj potrošni materijal',
+    'item_no' => 'Stavka Br.',
+    'remaining' => 'Preostalo',
+    'total' => 'Ukupno',
+    'update' => 'Ažuriraj potrošni materijal',
+    'inventory_warning' => 'Stanje ove potrošne robe je ispod minimalne količine od :min_count',
+    'exclude_deleted' => 'Izuzmi obrisanu potrošnu opremu',
+    'include_deleted' => 'Uvrsti obrisanu potrošnu opremu',
+    'only_deleted' => 'Samo obrisana potrošna oprema',
+    'mark_consumed' => 'Mark as consumed',
+    'bulk_consume' => 'Mark selected as consumed',
+    'consumed_at' => 'Consumed on',
+    'auto_consume_on_checkout' => 'Mark as consumed on checkout',
+    'auto_consume_on_checkout_help' => 'When enabled, every checkout of this consumable is automatically marked as consumed.',
+    'outstanding_bulk_consume_callout' => 'This consumable has :count outstanding distribution that has not been marked consumed.|This consumable has :count outstanding distributions that have not been marked consumed.',
+    'outstanding_bulk_consume_action' => 'Mark as consumed',
+    'mark_outstanding_consumed_bulk_label' => 'Also mark every outstanding distribution as consumed',
+    'mark_outstanding_consumed_bulk_help' => 'When enabled, every row on the selected consumables that has not yet been marked consumed gets stamped consumed now.',
+    'auto_consume_checkout_notice' => 'This consumable is set to mark every checkout as consumed immediately and will show up under the Consumed tab of the consumable.',
+];

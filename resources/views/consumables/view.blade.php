@@ -2,300 +2,265 @@
 
 {{-- Page title --}}
 @section('title')
- {{ $consumable->name }}
- {{ trans('general.consumable') }}
-@parent
-@stop
+  {{ $consumable->name }}
+  {{ trans('general.consumable') }} -
+  ({{ trans('general.remaining_var', ['count' => $consumable->numRemaining()])  }})
+  @parent
+@endsection
 
 @section('header_right')
-<a href="{{ URL::previous() }}" class="btn btn-primary pull-right">
-  {{ trans('general.back') }}</a>
-@stop
-
+    <x-button.info-panel-toggle/>
+@endsection
 
 {{-- Page content --}}
 @section('content')
 
-<div class="row">
-  <div class="col-md-9">
-
-    <!-- Custom Tabs -->
-    <div class="nav-tabs-custom">
-      <ul class="nav nav-tabs hidden-print">
-
-        <li class="active">
-          <a href="#checkedout" data-toggle="tab">
-            <span class="hidden-lg hidden-md">
-            <i class="fas fa-info-circle fa-2x" aria-hidden="true"></i>
-            </span>
-            <span class="hidden-xs hidden-sm">{{ trans('admin/users/general.info') }}</span>
-          </a>
-        </li>
-
-
-        @can('consumables.files', $consumable)
-          <li>
-            <a href="#files" data-toggle="tab">
-            <span class="hidden-lg hidden-md">
-            <i class="far fa-file fa-2x" aria-hidden="true"></i></span>
-              <span class="hidden-xs hidden-sm">{{ trans('general.file_uploads') }}
-                {!! ($consumable->uploads->count() > 0 ) ? '<badge class="badge badge-secondary">'.number_format($consumable->uploads->count()).'</badge>' : '' !!}
-            </span>
-            </a>
-          </li>
-        @endcan
-
-        @can('update', $consumable)
-          <li class="pull-right">
-            <a href="#" data-toggle="modal" data-target="#uploadFileModal">
-              <i class="fas fa-paperclip" aria-hidden="true"></i> {{ trans('button.upload') }}
-            </a>
-          </li>
-        @endcan
-
-      </ul>
-
-      <div class="tab-content">
-
-        <div class="tab-pane active" id="checkedout">
-              <div class="table-responsive">
-
-                <table
-                        data-cookie-id-table="consumablesCheckedoutTable"
-                        data-pagination="true"
-                        data-id-table="consumablesCheckedoutTable"
-                        data-search="false"
-                        data-side-pagination="server"
-                        data-show-columns="true"
-                        data-show-export="true"
-                        data-show-footer="true"
-                        data-show-refresh="true"
-                        data-sort-order="asc"
-                        data-sort-name="name"
-                        id="consumablesCheckedoutTable"
-                        class="table table-striped snipe-table"
-                        data-url="{{route('api.consumables.show.users', $consumable->id)}}"
-                        data-export-options='{
-                "fileName": "export-consumables-{{ str_slug($consumable->name) }}-checkedout-{{ date('Y-m-d') }}",
-                "ignoreColumn": ["actions","image","change","checkbox","checkincheckout","icon"]
-                }'>
-                  <thead>
-                  <tr>
-                    <th data-searchable="false" data-sortable="false" data-field="avatar" data-formatter="imageFormatter">{{ trans('general.image') }}</th>
-                    <th data-searchable="false" data-sortable="false" data-field="name" formatter="usersLinkFormatter">{{ trans('general.user') }}</th>
-                    <th data-searchable="false" data-sortable="false" data-field="created_at" data-formatter="dateDisplayFormatter">
-                      {{ trans('general.date') }}
-                    </th>
-                    <th data-searchable="false" data-sortable="false" data-field="note">{{ trans('general.notes') }}</th>
-                    <th data-searchable="false" data-sortable="false" data-field="admin">{{ trans('general.admin') }}</th>
-                  </tr>
-                  </thead>
-                </table>
-          </div>
-        </div> <!-- close tab-pane div -->
-
-
-        @can('consumables.files', $consumable)
-          <div class="tab-pane" id="files">
-
-            <div class="table-responsive">
-              <table
-                      data-cookie-id-table="consumableUploadsTable"
-                      data-id-table="consumableUploadsTable"
-                      id="consumableUploadsTable"
-                      data-search="true"
-                      data-pagination="true"
-                      data-side-pagination="client"
-                      data-show-columns="true"
-                      data-show-export="true"
-                      data-show-footer="true"
-                      data-toolbar="#upload-toolbar"
-                      data-show-refresh="true"
-                      data-sort-order="asc"
-                      data-sort-name="name"
-                      class="table table-striped snipe-table"
-                      data-export-options='{
-                    "fileName": "export-consumables-uploads-{{ str_slug($consumable->name) }}-{{ date('Y-m-d') }}",
-                    "ignoreColumn": ["actions","image","change","checkbox","checkincheckout","delete","download","icon"]
-                    }'>
-                <thead>
-                <tr>
-                  <th data-visible="true" data-field="icon" data-sortable="true">{{trans('general.file_type')}}</th>
-                  <th class="col-md-2" data-searchable="true" data-visible="true" data-field="image">{{ trans('general.image') }}</th>
-                  <th class="col-md-2" data-searchable="true" data-visible="true" data-field="filename" data-sortable="true">{{ trans('general.file_name') }}</th>
-                  <th class="col-md-1" data-searchable="true" data-visible="true" data-field="filesize">{{ trans('general.filesize') }}</th>
-                  <th class="col-md-2" data-searchable="true" data-visible="true" data-field="notes" data-sortable="true">{{ trans('general.notes') }}</th>
-                  <th class="col-md-1" data-searchable="true" data-visible="true" data-field="download">{{ trans('general.download') }}</th>
-                  <th class="col-md-2" data-searchable="true" data-visible="true" data-field="created_at" data-sortable="true">{{ trans('general.created_at') }}</th>
-                  <th class="col-md-1" data-searchable="true" data-visible="true" data-field="actions">{{ trans('table.actions') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @if ($consumable->uploads->count() > 0)
-                  @foreach ($consumable->uploads as $file)
-                    <tr>
-                      <td>
-                        <i class="{{ Helper::filetype_icon($file->filename) }} icon-med" aria-hidden="true"></i>
-                        <span class="sr-only">{{ Helper::filetype_icon($file->filename) }}</span>
-
-                      </td>
-                      <td>
-                        @if ($file->filename)
-                          @if ( Helper::checkUploadIsImage($file->get_src('consumables')))
-                            <a href="{{ route('show.consumablefile', ['consumableId' => $consumable->id, 'fileId' => $file->id, 'download' => 'false']) }}" data-toggle="lightbox" data-type="image"><img src="{{ route('show.consumablefile', ['consumableId' => $consumable->id, 'fileId' => $file->id]) }}" class="img-thumbnail" style="max-width: 50px;"></a>
-                          @endif
-                        @endif
-                      </td>
-                      <td>
-                        {{ $file->filename }}
-                      </td>
-                      <td data-value="{{ (Storage::exists('private_uploads/consumables/'.$file->filename) ? Storage::size('private_uploads/consumables/'.$file->filename) : '') }}">
-                        {{ @Helper::formatFilesizeUnits(Storage::exists('private_uploads/consumables/'.$file->filename) ? Storage::size('private_uploads/consumables/'.$file->filename) : '') }}
-                      </td>
-
-                      <td>
-                        @if ($file->note)
-                          {!! nl2br(Helper::parseEscapedMarkedownInline($file->note)) !!}
-                        @endif
-                      </td>
-                      <td>
-                        @if ($file->filename)
-                          <a href="{{ route('show.consumablefile', [$consumable->id, $file->id]) }}" class="btn btn-sm btn-default">
-                            <i class="fas fa-download" aria-hidden="true"></i>
-                            <span class="sr-only">{{ trans('general.download') }}</span>
-                          </a>
-
-                          <a href="{{ route('show.consumablefile', [$consumable->id, $file->id, 'inline' => 'true']) }}" class="btn btn-sm btn-default" target="_blank">
-                            <i class="fa fa-external-link" aria-hidden="true"></i>
-                          </a>
-                        @endif
-                      </td>
-                      <td>{{ $file->created_at }}</td>
-                      <td>
-                        <a class="btn delete-asset btn-danger btn-sm" href="{{ route('delete/consumablefile', [$consumable->id, $file->id]) }}" data-content="{{ trans('general.delete_confirm', ['item' => $file->filename]) }}" data-title="{{ trans('general.delete') }}">
-                          <i class="fas fa-trash icon-white" aria-hidden="true"></i>
-                          <span class="sr-only">{{ trans('general.delete') }}</span>
-                        </a>
-                      </td>
-                    </tr>
-                  @endforeach
-                @else
-                  <tr>
-                    <td colspan="8">{{ trans('general.no_results') }}</td>
-                  </tr>
-                @endif
-                </tbody>
-              </table>
-            </div>
-          </div> <!-- /.tab-pane -->
-        @endcan
-
-      </div>
-    </div>
-
-  </div>
-
-
-  <div class="col-md-3">
-
-        <div class="box box-default">
-          <div class="box-body">
-            <div class="row">
-              <div class="col-md-12">
-
-
-                @if ($consumable->image!='')
-                <div class="col-md-12 text-center">
-                  <a href="{{ Storage::disk('public')->url('consumables/'.e($consumable->image)) }}" data-toggle="lightbox">
-                      <img src="{{ Storage::disk('public')->url('consumables/'.e($consumable->image)) }}" class="img-responsive img-thumbnail" alt="{{ $consumable->name }}"></a>
-                </div>
-                @endif
-
-                @if ($consumable->purchase_date)
-                  <div class="col-md-12">
-                    <strong>{{ trans('general.purchase_date') }}: </strong>
-                    {{ Helper::getFormattedDateObject($consumable->purchase_date, 'date', false) }}
-                  </div>
-                @endif
-
-                @if ($consumable->purchase_cost)
-                  <div class="col-md-12">
-                    <strong>{{ trans('general.purchase_cost') }}:</strong>
-                    {{ $snipeSettings->default_currency }}
-                    {{ Helper::formatCurrencyOutput($consumable->purchase_cost) }}
-                  </div>
-                @endif
-
-                @if ($consumable->item_no)
-                  <div class="col-md-12">
-                    <strong>{{ trans('admin/consumables/general.item_no') }}:</strong>
-                    {{ $consumable->item_no }}
-                  </div>
-                @endif
-
-                @if ($consumable->model_number)
-                  <div class="col-md-12">
-                    <strong>{{ trans('general.model_no') }}:</strong>
-                    {{ $consumable->model_number }}
-                  </div>
-                @endif
-
-                @if ($consumable->manufacturer)
-                  <div class="col-md-12">
-                    <strong>{{ trans('general.manufacturer') }}:</strong>
-                    <a href="{{ route('manufacturers.show', $consumable->manufacturer->id) }}">{{ $consumable->manufacturer->name }}</a>
-                  </div>
-                @endif
-
-                @if ($consumable->order_number)
-                  <div class="col-md-12">
-                    <strong>{{ trans('general.order_number') }}:</strong>
-                    {{ $consumable->order_number }}
-                  </div>
-                @endif
-
-    @can('checkout', \App\Models\Consumable::class)
-
-      <div class="col-md-12">
-        <br><br>
-        @if ($consumable->numRemaining() > 0)
-          <a href="{{ route('consumables.checkout.show', $consumable->id) }}" style="margin-bottom:10px; width:100%" class="btn btn-primary btn-sm">
-            {{ trans('general.checkout') }}
-          </a>
-        @else
-          <button style="margin-bottom:10px; width:100%" class="btn btn-primary btn-sm disabled">
-            {{ trans('general.checkout') }}
-          </button>
+    <x-container columns="2">
+        @if ($consumable->deleted_at)
+            <x-page-column>
+                <x-callout type="warning" icon="warning" live="assertive">
+                    {{ trans('general.item_deleted_warning', ['item_type' => trans('general.consumable')]) }}
+                </x-callout>
+            </x-page-column>
+        @elseif ($consumable->archived)
+            <x-page-column>
+                <x-callout type="warning" icon="warning" live="assertive">
+                    {{ trans('general.item_archived_warning', ['item_type' => trans('general.consumable')]) }}
+                </x-callout>
+            </x-page-column>
         @endif
-      </div>
 
-    @endcan
+            @can('checkout', $consumable)
 
-    @if ($consumable->notes)
+                @if (! $consumable->auto_consume_on_checkout && $consumable->numOutstanding() > 0)
+                    <x-page-column>
+                        <x-callout type="info" icon="info">
+                            {{ trans_choice('admin/consumables/general.outstanding_bulk_consume_callout', $consumable->numOutstanding(), ['count' => $consumable->numOutstanding()]) }}
+                            <form method="POST" action="{{ route('consumables.bulkconsume.store') }}" style="display:inline; margin-left:1em;">
+                                @csrf
+                                <input type="hidden" name="bulk_actions" value="consume">
+                                @foreach ($consumable->outstandingAssignments()->pluck('id') as $pivotId)
+                                    <input type="hidden" name="ids[]" value="{{ $pivotId }}">
+                                @endforeach
+                                <button type="submit" class="btn btn-sm bg-purple text-right">
+                                    {{ trans('admin/consumables/general.outstanding_bulk_consume_action') }}
+                                </button>
+                            </form>
+                        </x-callout>
+                    </x-page-column>
+                @endif
+            @endcan
 
-    <div class="col-md-12">
-      <strong>
-        {{ trans('general.notes') }}:
-      </strong>
-              </div>
-    <div class="col-md-12">
-      {!! nl2br(Helper::parseEscapedMarkedownInline($consumable->notes)) !!}
-            </div>
-          </div>
-  @endif
+        <x-page-column class="col-md-9 main-panel">
+            @php
+                // Auto-consume parents land new checkouts directly on the
+                // Consumed tab, so default Assigned active means admins
+                // open the show page to an almost-always-empty table.
+                // Flip the ordering so Consumed is the default active
+                // tab for auto-consume items.
+                $consumedFirst = (bool) $consumable->auto_consume_on_checkout;
+            @endphp
+            <x-tabs>
+                <x-slot:tabnav>
 
-    </div>
+                    @if ($consumedFirst)
+                        <x-tabs.nav-item
+                            name="consumed"
+                            icon_type="consumed"
+                            label="{{ trans('general.consumed') }}"
+                            count="{{ $consumable->numConsumed() }}"
+                        />
 
-  </div> <!-- /.col-md-3-->
-</div> <!-- /.row-->
+                        <x-tabs.nav-item
+                            name="assigned"
+                            icon_type="checkedout"
+                            label="{{ trans('general.assigned') }}"
+                            count="{{ $consumable->numOutstanding() }}"
+                        />
+                    @else
+                        <x-tabs.nav-item
+                            name="assigned"
+                            icon_type="checkedout"
+                            label="{{ trans('general.assigned') }}"
+                            count="{{ $consumable->numOutstanding() }}"
+                        />
 
+                        <x-tabs.nav-item
+                            name="consumed"
+                            icon_type="consumed"
+                            label="{{ trans('general.consumed') }}"
+                            count="{{ $consumable->numConsumed() }}"
+                        />
+                    @endif
 
+                    <x-tabs.files-tab :item="$consumable" count="{{ $consumable->uploads()->count() }}"/>
+                    <x-tabs.orders-tab count="{{ $consumable->orderItemsCount() }}"/>
+                    <x-tabs.history-tab count="{{ $consumable->historyCount() }}" :model="$consumable"/>
+                    <x-tabs.upload-tab :item="$consumable"/>
 
-@can('consumables.files', \App\Models\Consumable::class)
-  @include ('modals.upload-file', ['item_type' => 'consumable', 'item_id' => $consumable->id])
-@endcan
-@stop
+                </x-slot:tabnav>
+
+                <x-slot:tabpanes>
+
+                    <x-tabs.pane name="assigned">
+
+                        @can('checkout', $consumable)
+                            <x-slot:bulkactions>
+                                <x-table.bulk-actions
+                                    name="consumableCheckedOut"
+                                    :action_route="route('consumables.bulkconsume.store')"
+                                    model_name="consumables_user"
+                                    :actions="[
+                                        'consume' => ['label' => trans('admin/consumables/general.bulk_consume')],
+                                    ]"
+                                />
+                            </x-slot:bulkactions>
+                        @endcan
+
+                        <x-table
+                            name="consumableCheckedOut" :presenter="\App\Presenters\ConsumablePresenter::checkedOut()"
+                            :api_url="route('api.consumables.show.users', $consumable->id).'?status=outstanding'"
+                        />
+
+                    </x-tabs.pane>
+
+                    <x-tabs.pane name="consumed">
+                        <x-table
+                            name="consumableConsumed" :presenter="\App\Presenters\ConsumablePresenter::consumed()"
+                            :api_url="route('api.consumables.show.users', $consumable->id).'?status=consumed'"
+                        />
+                    </x-tabs.pane>
+
+                    <x-tabs.pane name="files">
+                        <x-table.files object_type="consumables" :object="$consumable"/>
+                    </x-tabs.pane>
+
+                    <!-- start orders tab pane -->
+                    <x-tabs.pane name="orders">
+                        <x-table.orders name="consumableOrders" :route="route('api.order-items.index', ['item_type' => \App\Models\Consumable::class, 'item_id' => $consumable->id])"/>
+                    </x-tabs.pane>
+                    <!-- end orders tab pane -->
+
+                    <!-- start history tab pane -->
+                    <x-tabs.pane name="history">
+                        <x-table.history name="consumableHistory" :model="$consumable" :route="route('api.consumables.history', $consumable)" :hide_fields="['serial']"/>
+                    </x-tabs.pane>
+                    <!-- end history tab pane -->
+
+                </x-slot:tabpanes>
+
+            </x-tabs>
+        </x-page-column>
+
+        <x-page-column class="col-md-3">
+            <x-box class="side-box expanded">
+                <x-info-panel :infoPanelObj="$consumable" img_path="{{ app('consumables_upload_url') }}" :qr_code_url="route('qr_code/common', ['object_type' => 'consumables', 'id' => $consumable->id])">
+
+                    <x-slot:buttons>
+                        @if ($consumable->deleted_at)
+                            {{-- Soft-deleted: every write action stays
+                                 visually present but non-interactive.
+                                 Clone remains active because it produces a
+                                 fresh row and leaves the deleted parent
+                                 untouched. Restore takes the delete
+                                 button's slot in the info panel. --}}
+                            @can('update', $consumable)
+                                <a href="#" class="btn btn-sm btn-warning hidden-print disabled" data-tooltip="true" data-placement="top" data-title="{{ trans('general.item_deleted_warning', ['item_type' => trans('general.consumable')]) }}">
+                                    <x-icon type="edit" class="fa-fw" />
+                                </a>
+                            @endcan
+                            <x-button.clone :item="$consumable" :route="route('consumables.clone.create', $consumable->id)"/>
+                            @can('checkout', $consumable)
+                                <button type="button" class="btn btn-sm bg-maroon hidden-print disabled" data-tooltip="true" data-placement="top" data-title="{{ trans('general.item_deleted_warning', ['item_type' => trans('general.consumable')]) }}" disabled>
+                                    <x-icon type="checkout" class="fa-fw" />
+                                </button>
+                            @endcan
+                            @can('update', $consumable)
+                                <button type="button" class="btn btn-sm btn-primary adjust-quantity disabled" data-tooltip="true" data-placement="top" data-title="{{ trans('general.item_deleted_warning', ['item_type' => trans('general.consumable')]) }}" disabled>
+                                    <x-icon type="plus-minus" class="fa-fw" />
+                                    <span class="sr-only">{{ trans('general.adjust_quantity') }}</span>
+                                </button>
+                            @endcan
+                            <x-button.restore :item="$consumable" :route="route('consumables.restore', ['consumableId' => $consumable->id])" />
+                        @elseif ($consumable->archived)
+                            {{-- Archived (but live): mirror the deleted-row
+                                 treatment on edit, checkout, and delete.
+                                 Archived rows are retired from active
+                                 inventory, so interactive paths that would
+                                 extend their footprint stay visually
+                                 present but non-interactive. Clone and
+                                 adjust-quantity keep their existing
+                                 archived-aware behavior. --}}
+                            @can('update', $consumable)
+                                <a href="#" class="btn btn-sm btn-warning hidden-print disabled" data-tooltip="true" data-placement="top" data-title="{{ trans('general.archived_item_label', ['item_type' => trans('general.consumable')]) }}">
+                                    <x-icon type="edit" class="fa-fw" />
+                                </a>
+                            @endcan
+                            <x-button.clone :item="$consumable" :route="route('consumables.clone.create', $consumable->id)"/>
+                            @can('checkout', $consumable)
+                                <button type="button" class="btn btn-sm bg-maroon hidden-print disabled" data-tooltip="true" data-placement="top" data-title="{{ trans('general.archived_item_label', ['item_type' => trans('general.consumable')]) }}" disabled>
+                                    <x-icon type="checkout" class="fa-fw" />
+                                </button>
+                            @endcan
+                            @can('update', $consumable)
+                                <button type="button" class="btn btn-sm btn-primary adjust-quantity disabled" data-tooltip="true" data-placement="top" data-title="{{ trans('general.archived_item_label', ['item_type' => trans('general.consumable')]) }}" disabled>
+                                    <x-icon type="plus-minus" class="fa-fw" />
+                                    <span class="sr-only">{{ trans('general.adjust_quantity') }}</span>
+                                </button>
+                            @endcan
+                            @can('update', $consumable)
+                                {{-- Pull-right matches the delete button's
+                                     alignment on live rows, so unarchive
+                                     sits in the same slot in the info
+                                     panel without the destructive action
+                                     migrating around. --}}
+                                <form method="POST" action="{{ route('consumables.unarchive', $consumable) }}" class="inline pull-right">
+                                    @csrf
+                                    <button class="btn btn-sm btn-warning hidden-print" data-tooltip="true" data-placement="top" data-title="{{ trans('general.unarchive') }}">
+                                        <x-icon type="unarchive" class="fa-fw" />
+                                    </button>
+                                </form>
+                            @endcan
+                        @else
+                            <x-button.edit :item="$consumable" :route="route('consumables.edit', $consumable->id)"/>
+                            <x-button.clone :item="$consumable" :route="route('consumables.clone.create', $consumable->id)"/>
+                            @can('update', $consumable)
+                                @php $lastOrder = $consumable->lastOrderDefaults(); @endphp
+                                <button type="button"
+                                    class="btn btn-sm btn-primary adjust-quantity"
+                                    data-tooltip="true"
+                                    title="{{ trans('general.adjust_quantity') }}"
+                                    data-adjust-url="{{ route('consumables.adjust-quantity', $consumable) }}"
+                                    data-item-name="{{ e($consumable->name) }}"
+                                    data-available="{{ (int) $consumable->numRemaining() }}"
+                                    @if ($lastOrder && $lastOrder['unit_cost'] !== null) data-last-unit-cost="{{ $lastOrder['unit_cost'] }}" @endif
+                                    @if ($lastOrder && $lastOrder['currency'] !== null) data-last-currency="{{ e($lastOrder['currency']) }}" @endif
+                                >
+                                    <x-icon type="plus-minus" class="fa-fw" />
+                                    <span class="sr-only">{{ trans('general.adjust_quantity') }}</span>
+                                </button>
+                            @endcan
+                            <x-button.delete :item="$consumable"/>
+                            <x-button.checkout :item="$consumable" :route="route('consumables.checkout.show', $consumable->id)" />
+                        @endif
+                    </x-slot:buttons>
+
+                </x-info-panel>
+            </x-box>
+        </x-page-column>
+    </x-container>
+
+@endsection
 
 @section('moar_scripts')
-@include ('partials.bootstrap-table', ['exportFile' => 'consumable' . $consumable->name . '-export', 'search' => false])
-@stop
+    @can('files', $consumable)
+        <x-modals.upload-file item-type="consumables" :item-id="$consumable->id" />
+    @endcan
+
+    @can('update', $consumable)
+        <x-modals.adjust-quantity />
+    @endcan
+
+    @include ('partials.bootstrap-table', ['exportFile' => 'consumable-' . $consumable->name . '-export', 'search' => false])
+@endsection
+

@@ -1,11 +1,21 @@
 <?php
 
-return array(
+return [
     'personal_api_keys' => 'Kişisel API Anahtarları',
-    'api_key_warning' => 'When generating an API token, be sure to copy it down immediately as they will not be visible to you again.',
+    'personal_access_token' => 'Kişisel Erişim Belirteci',
+    'personal_api_keys_success' => 'Kişisel API Anahtarı :key başarıyla oluşturuldu',
+    'here_is_api_key' => 'İşte yeni kişisel erişim belirteciniz. Bu yalnızca bir kez gösterilecektir, bu yüzden kaybetmeyin! Artık bu belirteci API istekleri yapmak için kullanabilirsiniz.',
+    'api_key_warning' => 'API token üretildiğinde hemen farklı bir yere kopyalayın. Sonra bir daha göremeyeceksiniz.',
     'api_base_url' => 'API\'nizin temel URL\'si şurada bulunur:',
     'api_base_url_endpoint' => '/&lt;uçnokta&gt;',
     'api_token_expiration_time' => 'API jetonlarınız şu süre içinde sona erecek şekilde ayarlanmıştır:',
-    'api_reference' => 'Please check the <a href="https://snipe-it.readme.io/reference" target="_blank">API reference</a> to find specific API endpoints and additional API documentation.',
-    'profile_updated' => 'Account successfully updated',
-);
+    'api_reference' => 'Belirli API uç noktalarını ve ek API belgelerini bulmak için lütfen <a href="https://snipe-it.readme.io/reference" target="_blank">API referansını</a> inceleyin.',
+    'profile_updated' => 'Hesap başarıyla güncellendi',
+    'no_tokens' => 'Henüz herhangi bir kişisel erişim belirteci oluşturmadınız',
+    'enable_sounds' => 'Ses efektlerini etkinleştir',
+    'enable_confetti' => 'Konfeti efektlerini etkinleştir',
+    'pat_scopes_column' => 'MCP Scopes',
+    'pat_no_scopes' => 'REST API only',
+    'pat_no_scopes_tooltip' => 'No MCP scopes are granted on this token. It works for every REST API endpoint but cannot call MCP tools.',
+    'mcp_url' => 'MCP URL: ',
+];

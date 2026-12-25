@@ -1,28 +1,28 @@
 <?php
 
-return array(
+return [
 
-    'deleted' => 'Deleted supplier',
+    'deleted' => 'Odstrániť dodávateľa',
     'does_not_exist' => 'Dodávateľ neexistuje.',
+    'assoc_items' => 'This supplier is currently associated with at least one asset, accessory, consumable, component, license, or maintenance record and cannot be deleted. Please update those items to no longer reference this supplier and try again. ',
 
+    'create' => [
+        'error' => 'Dodávateľ nebol vytvorený, prosím skúste znovu.',
+        'success' => 'Dodáavteľ bol úspešne vytvorený.',
+    ],
 
-    'create' => array(
-        'error'   => 'Dodávateľ nebol vytvorený, prosím skúste znovu.',
-        'success' => 'Dodáavteľ bol úspešne vytvorený.'
-    ),
+    'update' => [
+        'error' => 'Dodávateľ nebol aktualizovaný, prosím skúste znovu',
+        'success' => 'Dodávateľ bol úspešne aktualizovaný.',
+    ],
 
-    'update' => array(
-        'error'   => 'Dodávateľ nebol aktualizovaný, prosím skúste znovu',
-        'success' => 'Dodávateľ bol úspešne aktualizovaný.'
-    ),
-
-    'delete' => array(
-        'confirm'   => 'Ste si istý, že chcete odstrániť tohto dodávateľa?',
-        'error'   => 'Pri odstraňovaní doávateľa sa vyskytla chby. Skúste prosím neskôr.',
+    'delete' => [
+        'confirm' => 'Ste si istý, že chcete odstrániť tohto dodávateľa?',
+        'error' => 'Pri odstraňovaní doávateľa sa vyskytla chby. Skúste prosím neskôr.',
         'success' => 'Dodávateľ bol úspešne odstránený.',
-        'assoc_assets'	 => 'Tento dodávateľ ma aktuálne priradené :asset_count majetky a nemôže byť odstránený. Prosím aktualizujte príslušne majetky, aby nevyužívali tohto dodávateľa a skúste znovu. ',
-        'assoc_licenses'	 => 'Tento dodávateľ je aktuálne priradený :licenses_count licenciam a nemôže byť odstránený. Prosím aktualizujte príslušne licencie, aby nevyužívali tohto dodávateľa a skúste znovu. ',
-        'assoc_maintenances'	 => 'Tento dodávateľ je aktuálne priradený :asset_maintenances_count údržbam majetku a nemôže byť odstránený. Prosím aktualizujte príslušne údržba majetku, aby nevyužívali tohto dodávateľa a skúste znovu. ',
-    )
+        'not_found' => 'Dodávateľ nenájdený.',
+        'bulk_success' => 'Dodávateľ bol úspešne odstránený.|:count dodávateľov bolo úspešne odstránených.',
+        'partial_success' => '.',
+    ],
 
-);
+];

@@ -1,6 +1,6 @@
 <?php
 
-return array(
+return [
 
     /*
     |--------------------------------------------------------------------------
@@ -15,6 +15,6 @@ return array(
 
     'failed' => 'Sisestatud mandaadid ei ühti meie andmetega.',
     'password' => 'Sisestatud parool on vale.',
-    'throttle' => 'Liiga palju ebaõnnestunud sisselogimiskatseid. Palun proovi uuesti :seconds sekundi pärast.',
+    'throttle' => 'Liiga palju sisselogimiskatseid. Proovi uuesti :minutes minuti pärast.',
 
-);
+];

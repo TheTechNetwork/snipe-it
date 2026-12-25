@@ -1,28 +1,28 @@
 <?php
 
-return array(
+return [
 
     'deleted' => 'Silinen tedarikçi',
     'does_not_exist' => 'Tedarikçi mevcut değil.',
+    'assoc_items' => 'This supplier is currently associated with at least one asset, accessory, consumable, component, license, or maintenance record and cannot be deleted. Please update those items to no longer reference this supplier and try again. ',
 
+    'create' => [
+        'error' => 'Tedarikçi oluşturulamadı, lütfen tekrar deneyin.',
+        'success' => 'Tedarikçi oluşturuldu.',
+    ],
 
-    'create' => array(
-        'error'   => 'Tedarikçi oluşturulamadı, lütfen tekrar deneyin.',
-        'success' => 'Tedarikçi oluşturuldu.'
-    ),
+    'update' => [
+        'error' => 'Tedarikçi güncellenemedi, lütfen tekrar deneyin',
+        'success' => 'Tedarikçi güncellendi.',
+    ],
 
-    'update' => array(
-        'error'   => 'Tedarikçi güncellenemedi, lütfen tekrar deneyin',
-        'success' => 'Tedarikçi güncellendi.'
-    ),
-
-    'delete' => array(
-        'confirm'   => 'Tedarikçiyi silmek istediğinize emin misiniz?',
-        'error'   => 'Tedarikçi silinirken bir hata oluştu. Lütfen tekrar deneyin.',
+    'delete' => [
+        'confirm' => 'Tedarikçiyi silmek istediğinize emin misiniz?',
+        'error' => 'Tedarikçi silinirken bir hata oluştu. Lütfen tekrar deneyin.',
         'success' => 'Tedarikçi silindi.',
-        'assoc_assets'	 => 'Bu tedarikçi halihazırda :asset_count asset(s) ilişkili durumda ve silinemez. Lütfen varlıklarınızı bu tedarikçi ile ilişkisi olmayacak şekilde güncelleyin ve yeniden deneyin. ',
-        'assoc_licenses'	 => 'Bu tedarikçi halihazırda :licenses_count licences(s) ilişkili durumda ve silinemez. Lütfen lisanslarınızı bu tedarikçi ile ilişkisi olmayacak şekilde güncelleyin ve yeniden deneyin. ',
-        'assoc_maintenances'	 => 'Bu tedarikçi halihazırda :asset_maintenances_count asset maintenances(s) ilişkili durumda ve silinemez. Lütfen varlık bakımlarınızı bu tedarikçi ile ilişkisi olmayacak şekilde güncelleyin ve yeniden deneyin. ',
-    )
+        'not_found' => 'Tedarikçi bulunamadı.',
+        'bulk_success' => 'Tedarikçi başarıyla silindi.|:count tedarikçi başarıyla silindi.',
+        'partial_success' => '.',
+    ],
 
-);
+];

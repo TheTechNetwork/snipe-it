@@ -2,8 +2,10 @@
 
 namespace App\Models\Traits;
 
+use App\Models\CheckoutAcceptance;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
+
 /**
  * This trait allows models to have a callback after their checkout gets accepted or declined.
  *
@@ -11,11 +13,20 @@ use Illuminate\Support\Facades\Log;
  */
 trait Acceptable
 {
+    public static function bootAcceptable(): void
+    {
+        static::deleting(function (self $item): void {
+            CheckoutAcceptance::pending()
+                ->where('checkoutable_type', $item->getMorphClass())
+                ->where('checkoutable_id', $item->getKey())
+                ->delete();
+        });
+    }
+
     /**
      * Run after the checkout acceptance was accepted by the user
      *
-     * @param  User   $acceptedBy
-     * @param  string $signature
+     * @param  string  $signature
      */
     public function acceptedCheckout(User $acceptedBy, $signature, $filename = null)
     {
@@ -25,10 +36,7 @@ trait Acceptable
     /**
      * Run after the checkout acceptance was declined by the user
      *
-     * @param  User   $acceptedBy
-     * @param  string $signature
+     * @param  string  $signature
      */
-    public function declinedCheckout(User $declinedBy, $signature)
-    {
-    }
+    public function declinedCheckout(User $declinedBy, $signature) {}
 }

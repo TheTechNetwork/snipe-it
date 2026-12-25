@@ -2,19 +2,22 @@
 
 return [
     'does_not_exist' => 'Ettevõtet pole olemas.',
-    'deleted'        => 'Deleted company',
-    'assoc_users'    => 'Selle ettevõttega on seotud vähemalt üks mudel ja seda ei saa kustutada. Palun uuenda oma mudeleid, et need ei kasutaks seda ettevõtet ning seejärel proovi uuesti. ',
+    'deleted' => 'Kustutatud ettevõte',
+    'assoc_users' => 'See ettevõte on praegu seotud vähemalt ühe muu kirjega (asukoht, kasutaja, litsents, vahend jne) Snipe-IT-s ning seda ei saa kustutada. Uuenda mudeleid nii, et need ei viitaks enam sellele ettevõttele, ja proovi uuesti. ',
     'create' => [
-        'error'   => 'Ettevõtet ei loodud, proovi uuesti.',
+        'error' => 'Ettevõtet ei loodud, proovi uuesti.',
         'success' => 'Ettevõtte loomine õnnestus.',
     ],
     'update' => [
-        'error'   => 'Ettevõtet ei uuendatud, proovige uuesti',
+        'error' => 'Ettevõtet ei uuendatud, proovige uuesti',
         'success' => 'Ettevõtte uuendamine õnnestus.',
     ],
     'delete' => [
         'confirm' => 'Kas oled kindel, et soovid selle ettevõtte kustutada?',
-        'error'   => 'Ettevõtte kustutamisel tekkis probleem. Palun proovi uuesti.',
+        'error' => 'Ettevõtte kustutamisel tekkis probleem. Palun proovi uuesti.',
         'success' => 'Ettevõtte kustutamine õnnestus.',
+        'bulk_success' => 'Ettevõtte kustutamine õnnestus.|:count ettevõtte kustutamine õnnestus.',
+        'partial_success' => 'Ettevõtte kustutamine õnnestus. Vaata lisateavet allpool. | :count ettevõtte kustutamine õnnestus. Vaata lisateavet allpool.',
     ],
+    'webhook_fields_require_superuser' => 'Veebikonksu seadistusvälju (:fields) saab muuta ainult superkasutaja.',
 ];

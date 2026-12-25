@@ -1,28 +1,28 @@
 <?php
 
-return array(
+return [
 
     'deleted' => 'المورد المحذوف',
     'does_not_exist' => 'المورد غير مجود.',
+    'assoc_items' => 'This supplier is currently associated with at least one asset, accessory, consumable, component, license, or maintenance record and cannot be deleted. Please update those items to no longer reference this supplier and try again. ',
 
+    'create' => [
+        'error' => 'لم يتم إنشاء المورد، الرجاء المحاولة مرة أخرى.',
+        'success' => 'تم إنشاء المورد بنجاح.',
+    ],
 
-    'create' => array(
-        'error'   => 'لم يتم إنشاء المورد، الرجاء المحاولة مرة أخرى.',
-        'success' => 'تم إنشاء المورد بنجاح.'
-    ),
+    'update' => [
+        'error' => 'لم يتم تحديث المورد، يرجى إعادة المحاولة',
+        'success' => 'تم تحديث المورد بنجاح.',
+    ],
 
-    'update' => array(
-        'error'   => 'لم يتم تحديث المورد، يرجى إعادة المحاولة',
-        'success' => 'تم تحديث المورد بنجاح.'
-    ),
-
-    'delete' => array(
-        'confirm'   => 'هل أنت متأكد من رغبتك في حذف هذا المورد؟',
-        'error'   => 'حدثت مشكلة أثناء حذف المورد. حاول مرة اخرى.',
+    'delete' => [
+        'confirm' => 'هل أنت متأكد من رغبتك في حذف هذا المورد؟',
+        'error' => 'حدثت مشكلة أثناء حذف المورد. حاول مرة اخرى.',
         'success' => 'تم حذف المورد بنجاح.',
-        'assoc_assets'	 => 'هذا المورد مرتبط حاليا مع :asset_count من الأصول على الاقل ولا يمكن حذفه. الرجاء تحديث الأصول لكي لا تشير الى هذا المورد ثم حاول مرة أخرى. ',
-        'assoc_licenses'	 => 'هذا المورد مرتبط حاليا مع :licenses_count من التراخيص ولا يمكن حذفه. الرجاء تحديث التراخيص الخاصة بك لكي لا تشير الى هذا المورد وحاول مرة أخرى. ',
-        'assoc_maintenances'	 => 'هذا المورد مرتبط حاليا مع :asset_maintenances_count من سندات صيانة الأصول ولا يمكن حذفه. الرجاء تحديث سندات صيانة الأصول الخاصة بك لكي لا تشير الى هذا المورد وحاول مرة أخرى. ',
-    )
+        'not_found' => 'لم يتم العثور على المورّد.',
+        'bulk_success' => 'تم حذف المورّد بنجاح.|:count مورّدين تم حذفهم بنجاح.',
+        'partial_success' => '.',
+    ],
 
-);
+];
