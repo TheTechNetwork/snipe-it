@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'Checkout Consumabile all\'utente',
-    'consumable_name'                   => 'Nome Consumabile',
-    'create'                            => 'Crea Consumabile',
-    'item_no'                           => 'Oggetto numero.',
-    'remaining' 			            => 'Rimanenti',
-    'total' 			                => 'Totale',
-    'update'                            => 'Aggiorna Consumabile',
-);
+return [
+    'checkout' => 'Assegna Consumabile all\'utente',
+    'consumable_name' => 'Nome Consumabile',
+    'create' => 'Crea Consumabile',
+    'item_no' => 'Oggetto numero.',
+    'remaining' => 'Rimanenti',
+    'total' => 'Totale',
+    'update' => 'Aggiorna Consumabile',
+    'inventory_warning' => 'L\'inventario di questo consumabile è inferiore alla quantità minima di :min_count',
+    'exclude_deleted' => 'Escludi Consumabili Eliminati',
+    'include_deleted' => 'Includi Consumabili Eliminati',
+    'only_deleted' => 'Solo Consumabili Eliminati',
+    'mark_consumed' => 'Segna come consumato',
+    'bulk_consume' => 'Segna i selezionati come consumati',
+    'consumed_at' => 'Consumato il',
+    'auto_consume_on_checkout' => 'Segna come consumato all\'assegnazione',
+    'auto_consume_on_checkout_help' => 'Se abilitato, ogni assegnazione di questo consumabile viene automaticamente segnata come consumata.',
+    'outstanding_bulk_consume_callout' => 'Questo consumabile ha :count distribuzione in sospeso non ancora segnata come consumata.|Questo consumabile ha :count distribuzioni in sospeso non ancora segnate come consumate.',
+    'outstanding_bulk_consume_action' => 'Segna come consumato',
+    'mark_outstanding_consumed_bulk_label' => 'Segna come consumata anche ogni distribuzione in sospeso',
+    'mark_outstanding_consumed_bulk_help' => 'Se abilitato, ogni riga dei consumabili selezionati non ancora segnata come consumata viene segnata come consumata adesso.',
+    'auto_consume_checkout_notice' => 'Questo consumabile è impostato per segnare ogni assegnazione come consumata immediatamente e comparirà nella scheda Consumati del consumabile.',
+];

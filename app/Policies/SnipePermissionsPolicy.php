@@ -5,6 +5,8 @@ namespace App\Policies;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * SnipePermissionsPolicy provides methods for handling the granular permissions used throughout Snipe-IT.
@@ -47,36 +49,32 @@ abstract class SnipePermissionsPolicy
          *
          * @see https://snipe-it.readme.io/docs/permissions
          */
-
         if ($user->hasAccess('admin')) {
             return true;
         }
 
         /**
-         * If we got here by $this→authorize('something', $actualModel) then we can continue on Il but if we got here
+         * If we got here by $this→authorize('something', $actualModel) then we can continue on, but if we got here
          * via $this→authorize('something', Model::class) then calling Company:: isCurrentUserHasAccess($item) gets weird.
          * Bail out here by returning "nothing" and allow the relevant method lower in this class to be called and handle authorization.
          */
-        if (!$item instanceof Model){
+        if (! $item instanceof Model) {
             return;
         }
-
 
         /**
          * The Company::isCurrentUserHasAccess() method from the company model handles the check for FMCS already so we
          * don't have to do that here.
          */
-        if (!Company::isCurrentUserHasAccess($item)) {
+        if (! Company::isCurrentUserHasAccess($item)) {
             return false;
         }
 
     }
 
-
     /**
      * These methods handle the generic view/create/edit/delete permissions for the model.
      *
-     * @param User $user
      * @return bool
      */
     public function index(User $user)
@@ -85,14 +83,23 @@ abstract class SnipePermissionsPolicy
     }
 
     /**
-     * Determine whether the user can view the accessory.
+     * Determine whether the user can view the model.
      *
-     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function view(User $user, $item = null)
     {
         return $user->hasAccess($this->columnName().'.view');
+    }
+
+    public function history(User $user, $item = null)
+    {
+        return Gate::allows('view', $item) || Gate::allows('activity.view');
+    }
+
+    public function journal(User $user, $item = null)
+    {
+        return Gate::allows('view', $item) || Gate::allows('activity.view');
     }
 
     public function files(User $user, $item = null)
@@ -101,9 +108,23 @@ abstract class SnipePermissionsPolicy
     }
 
     /**
-     * Determine whether the user can create accessories.
+     * Determine whether the user can upload or delete files on the resource.
+     * Callers should use this for write actions (POST/DELETE on the files
+     * endpoint) and `files()` for read actions (index/show). Defaults to the
+     * same check as `files()` so most resources need no override. Subclasses
+     * override this when the read ability is deliberately broader than the
+     * write ability, e.g. AssetModelPolicy where asset viewers can see model
+     * files inline but must not be able to upload or delete them without the
+     * dedicated `models.files` grant.
+     */
+    public function manageFiles(User $user, $item = null)
+    {
+        return $this->files($user, $item);
+    }
+
+    /**
+     * Determine whether the user can create model.
      *
-     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function create(User $user)
@@ -112,9 +133,20 @@ abstract class SnipePermissionsPolicy
     }
 
     /**
-     * Determine whether the user can update the accessory.
+     * Determine whether the user can clone the given instance to a new
+     * record. Composes view + create so a user can only pre-populate the
+     * create form from a source they already have read access to. Not a
+     * standalone permission, so admins configure it via the existing
+     * view + create toggles on each role.
+     */
+    public function clone(User $user, $item = null)
+    {
+        return $this->view($user, $item) && $this->create($user);
+    }
+
+    /**
+     * Determine whether the user can update the model.
      *
-     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function update(User $user, $item = null)
@@ -122,11 +154,9 @@ abstract class SnipePermissionsPolicy
         return $user->hasAccess($this->columnName().'.edit');
     }
 
-
     /**
-     * Determine whether the user can update the accessory.
+     * Determine whether the user can update the model.
      *
-     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function checkout(User $user, $item = null)
@@ -135,9 +165,8 @@ abstract class SnipePermissionsPolicy
     }
 
     /**
-     * Determine whether the user can delete the accessory.
+     * Determine whether the user can delete the model.
      *
-     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function delete(User $user, $item = null)
@@ -151,9 +180,22 @@ abstract class SnipePermissionsPolicy
     }
 
     /**
-     * Determine whether the user can manage the accessory.
+     * Determine whether the user can restore a soft-deleted model.
      *
-     * @param  \App\Models\User  $user
+     * Restoring is a delete-tier action gated on `<resource>.delete`, while
+     * permitting soft-deleted instances (unlike `delete()`, which requires
+     * `empty($item->deleted_at)` so already-trashed rows are not marked
+     * deletable). Policy `before()` still enforces FMCS company access on
+     * model instances.
+     */
+    public function restore(User $user): bool
+    {
+        return $user->hasAccess($this->columnName().'.delete');
+    }
+
+    /**
+     * Determine whether the user can manage the model.
+     *
      * @return mixed
      */
     public function manage(User $user, $item = null)

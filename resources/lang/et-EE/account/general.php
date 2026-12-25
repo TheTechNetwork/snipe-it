@@ -1,11 +1,21 @@
 <?php
 
-return array(
-    'personal_api_keys' => 'Personal API Keys',
-    'api_key_warning' => 'When generating an API token, be sure to copy it down immediately as they will not be visible to you again.',
-    'api_base_url' => 'Your API base url is located at:',
+return [
+    'personal_api_keys' => 'Isiklikud API võtmed',
+    'personal_access_token' => 'Isiklik juurdepääsutõend',
+    'personal_api_keys_success' => 'Isikliku API võtme :key loomine õnnestus',
+    'here_is_api_key' => 'Siin on teie uus isiklik juurdepääsutoken. See on ainus kord, kui see kuvatakse, nii et ärge kaotage seda! Nüüd saate seda tokenit kasutada API päringute tegemiseks.',
+    'api_key_warning' => 'API tokenit genereerides veenduge, et kopeerite selle kohe, kuna see ei ole teile enam pärast nähtav.',
+    'api_base_url' => 'Sinu API baasaadress on:',
     'api_base_url_endpoint' => '/&lt;endpoint&gt;',
-    'api_token_expiration_time' => 'API tokens are set to expire in:',
-    'api_reference' => 'Please check the <a href="https://snipe-it.readme.io/reference" target="_blank">API reference</a> to find specific API endpoints and additional API documentation.',
-    'profile_updated' => 'Account successfully updated',
-);
+    'api_token_expiration_time' => 'API juurdepääsutõendite aegumisaeg:',
+    'api_reference' => 'Konkreetsete API lõpp-punktide ja täiendava API dokumentatsiooni leidmiseks vaata <a href="https://snipe-it.readme.io/reference" target="_blank">API viitejuhendit</a>.',
+    'profile_updated' => 'Konto uuendamine õnnestus',
+    'no_tokens' => 'Sa pole loonud ühtegi isiklikku juurdepääsutõendit.',
+    'enable_sounds' => 'Luba heliefektid',
+    'enable_confetti' => 'Luba konfettiefektid',
+    'pat_scopes_column' => 'MCP õiguste ulatused',
+    'pat_no_scopes' => 'Ainult REST API',
+    'pat_no_scopes_tooltip' => 'No MCP scopes are granted on this token. It works for every REST API endpoint but cannot call MCP tools.',
+    'mcp_url' => 'MCP URL: ',
+];

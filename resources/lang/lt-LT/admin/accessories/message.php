@@ -1,39 +1,78 @@
 <?php
 
-return array(
+return [
 
     'does_not_exist' => 'Priedas [:id] neegzistuoja.',
     'not_found' => 'Priedas nerastas.',
-    'assoc_users'	 => 'Naudotojams išduotų šio priedo vienetų skaičius - :count. Susigrąžinkite išduotus priedus ir bandykite dar kartą. ',
+    'assoc_users' => 'Naudotojams išduotų šio priedo vienetų skaičius - :count. Paimkite išduotus priedus ir bandykite dar kartą. ',
 
-    'create' => array(
-        'error'   => 'Priedas nebuvo sukurtas, bandykite dar kartą.',
-        'success' => 'Priedas sukurtas sėkmingai.'
-    ),
+    'create' => [
+        'error' => 'Priedas nebuvo sukurtas, bandykite dar kartą.',
+        'success' => 'Priedas sėkmingai sukurtas.',
+    ],
 
-    'update' => array(
-        'error'   => 'Priedas nebuvo atnaujintas, bandykite dar kartą',
-        'success' => 'Priedas atnaujintas sėkmingai.'
-    ),
+    'update' => [
+        'error' => 'Priedas nebuvo atnaujintas, bandykite dar kartą',
+        'success' => 'Priedas sėkmingai atnaujintas.',
+    ],
 
-    'delete' => array(
-        'confirm'   => 'Ar tikrai norite panaikinti šį priedą?',
-        'error'   => 'Bandant panaikinti priedą įvyko klaida. Bandykite dar kartą.',
-        'success' => 'Priedas panaikintas sėkmingai.'
-    ),
+    'delete' => [
+        'confirm' => 'Ar tikrai norite ištrinti šį priedą?',
+        'error' => 'Bandant ištrinti priedą įvyko klaida. Bandykite dar kartą.',
+        'success' => 'Priedas sėkmingai ištrintas.',
+        'bulk_success' => 'Priedas sėkmingai ištrintas.|Priedai (:count) sėkmingai ištrinti.',
+        'partial_success' => ':count priedas buvo sėkmingai ištrintas, tačiau kitų ištrinti nepavyko. Daugiau informacijos rasite žemiau.|Priedai (:count) buvo sėkmingai ištrinti, tačiau kitų ištrinti nepavyko. Daugiau informacijos rasite žemiau.',
+    ],
 
-     'checkout' => array(
-        'error'   		=> 'Priedo nepavyko išduoti, bandykite dar kartą',
-        'success' 		=> 'Priedas išduotas sėkmingai.',
-        'unavailable'   => 'Priedo išduoti negalima. Patikrinkite likutį',
-        'user_does_not_exist' => 'Neteisingas naudotojas. Bandykite dar kartą.'
-    ),
+    'checkout' => [
+        'error' => 'Priedo nepavyko išduoti, bandykite dar kartą',
+        'success' => 'Priedas sėkmingai išduotas.',
+        'unavailable' => 'Priedo išduoti negalima. Patikrinkite likutį',
+        'user_does_not_exist' => 'Neteisingas naudotojas. Bandykite dar kartą.',
+        'checkout_qty' => [
+            'lte' => 'Šiuo metu yra tik vienas šio tipo priedas, o jūs bandote išduoti :checkout_qty. Pakoreguokite išduodamą arba bendrą šio priedo atsargų kiekį ir bandykite dar kartą.|Yra :number_currently_remaining šio priedo vienetai (-ų), o jūs bandote išduoti :checkout_qty. Pakoreguokite išduodamą arba bendrą šio priedo atsargų kiekį ir bandykite dar kartą.',
+        ],
 
-    'checkin' => array(
-        'error'   		=> 'Priedas nebuvo paimtas, bandykite dar kartą',
-        'success' 		=> 'Priedas paimtas sėkmingai.',
-        'user_does_not_exist' => 'Neteisingas naudotojas. Bandykite dar kartą.'
-    )
+    ],
 
+    'checkin' => [
+        'error' => 'Priedas nebuvo paimtas, bandykite dar kartą',
+        'success' => 'Priedas sėkmingai paimtas.',
+        'user_does_not_exist' => 'Neteisingas naudotojas. Bandykite dar kartą.',
+    ],
 
-);
+    'restore' => [
+        'error' => 'Priedo atkurti nepavyko, bandykite dar kartą',
+        'success' => 'Priedas sėkmingai atkurtas.',
+    ],
+
+    'bulk' => [
+        'no_accessories_selected' => 'Nepasirinkta jokių priedų.',
+        'no_action_selected' => 'Pasirinkite veiksmą iš išskleidžiamojo sąrašo.',
+        'no_fields_updated' => 'Jokie laukai nebuvo pakeisti, todėl niekas nebuvo atnaujinta.',
+        'skipped_unauthorized' => 'Priedai (:count) buvo praleisti, nes neturite teisės jų atnaujinti.',
+
+        'update' => [
+            'success' => 'Buvo atnaujintas :count priedas.|Buvo atnaujinti :count priedai.',
+            'none_updated' => 'Pasirinkto priedo nepavyko atnaujinti. Daugiau informacijos rasite žemiau pateiktuose klaidų pranešimuose.| Nepavyko atnaujinti nė vieno iš pasirinktų priedų. Daugiau informacijos rasite žemiau pateiktuose klaidų pranešimuose.',
+        ],
+
+        'restore' => [
+            'success' => 'Buvo atkurtas :count priedas.|Buvo atkurti :count priedai.',
+        ],
+
+        'checkin_selected' => [
+            'no_rows_selected' => 'Nepasirinkta jokių išduotų priedų.',
+            'success' => 'Grąžintas :count priedo išdavimas.|Grąžinti :count priedų išdavimai.',
+        ],
+
+        'checkout' => [
+            'nothing_selectable' => 'Nei vieno iš pasirinktų priedų negalima išduoti. Archyvuoti priedai ir priedai, kurių nebeliko sandėlyje, neįtraukiami.',
+            'excluded_notice' => 'Šie priedai nebuvo įtraukti į išdavimą, nes jie yra archyvuoti arba jų nebeliko sandėlyje:',
+            'skipped_archived' => ':name buvo praleistas, nes jis yra archyvuotas.',
+            'skipped_unavailable' => ':name buvo praleistas, nes šiuo metu nėra laisvų vienetų.',
+            'skipped_company_mismatch' => ':name buvo praleistas, nes priklauso kitai įmonei (:item_company) nei pasirinktas gavėjas.',
+            'summary' => ':checked_out iš :total priedų buvo išduoti.',
+        ],
+    ],
+];

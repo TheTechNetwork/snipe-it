@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\AssetModel;
 use App\Models\CustomField;
 use App\Models\CustomFieldset;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\Validator;
-use Redirect;
 
 /**
  * This controller handles all actions related to Custom Asset Fields for
@@ -17,31 +17,33 @@ use Redirect;
  *
  * @todo Improve documentation here.
  * @todo Check for raw DB queries and try to convert them to query builder statements
+ *
  * @version    v2.0
+ *
  * @author [Brady Wetherington] [<uberbrady@gmail.com>]
  */
 class CustomFieldsetsController extends Controller
 {
-
-    public function index() 
+    public function index(): RedirectResponse
     {
-        return redirect()->route("fields.index")
-        ->with("error", trans('admin/custom_fields/message.fieldset.does_not_exist'));
+        return redirect()->route('fields.index')
+            ->withFragment('fieldsets')
+            ->with('error', trans('admin/custom_fields/message.fieldset.does_not_exist'));
     }
 
     /**
      * Validates and stores a new custom field.
      *
      * @author [Brady Wetherington] [<uberbrady@gmail.com>]
-     * @param int $id
-     * @return \Illuminate\Support\Facades\View
-     * @throws \Illuminate\Auth\Access\AuthorizationException
+     *
      * @since [v1.8]
      */
-    public function show($id)
+    public function show(CustomFieldset $fieldset): View|RedirectResponse
     {
         $cfset = CustomFieldset::with('fields')
-            ->where('id', '=', $id)->orderBy('id', 'ASC')->first();
+            ->where('id', '=', $fieldset->id)
+            ->orderBy('id', 'ASC')
+            ->first();
 
         $this->authorize('view', $cfset);
 
@@ -62,6 +64,7 @@ class CustomFieldsetsController extends Controller
         }
 
         return redirect()->route('fields.index')
+            ->withFragment('fieldsets')
             ->with('error', trans('admin/custom_fields/message.fieldset.does_not_exist'));
     }
 
@@ -69,116 +72,126 @@ class CustomFieldsetsController extends Controller
      * Returns a view with a form for creating a new custom fieldset.
      *
      * @author [Brady Wetherington] [<uberbrady@gmail.com>]
+     *
      * @since [v1.8]
-     * @return \Illuminate\Support\Facades\View
-     * @throws \Illuminate\Auth\Access\AuthorizationException
      */
-    public function create()
+    /**
+     * "New Fieldset" entry point. Shows a name-only prompt instead of
+     * the full picker, since the picker needs a persisted fieldset
+     * (with an id) to operate on. After the admin submits, store()
+     * saves, runs auto-add, and redirects to the picker.
+     */
+    public function create(): View
     {
         $this->authorize('create', CustomField::class);
 
-        return view('custom_fields.fieldsets.edit')->with('item', new CustomFieldset());
+        return view('custom_fields.fieldsets.view')->with('custom_fieldset', new CustomFieldset);
     }
 
     /**
-     * Validates and stores a new custom fieldset.
+     * Programmatic create path. Still used by external POSTers against
+     * the resource route. The UI "New Fieldset" button no longer
+     * routes through here, it goes through create() above.
      *
-     * @author [Brady Wetherington] [<uberbrady@gmail.com>]
-     * @since [v1.8]
-     * @param Request $request
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Illuminate\Auth\Access\AuthorizationException
+     * @throws AuthorizationException
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $this->authorize('create', CustomField::class);
 
         $fieldset = new CustomFieldset([
-                'name' => $request->get('name'),
-                'user_id' => Auth::user()->id,
+            'name' => $request->input('name'),
+            'created_by' => auth()->id(),
         ]);
 
         $validator = Validator::make($request->all(), $fieldset->rules);
 
-        if ($validator->passes()) {
-            $fieldset->save();
-
-            // Sync fieldset with auto_add_to_fieldsets
-            $fields = CustomField::select('id')->where('auto_add_to_fieldsets', '=', '1')->get();
-            if ($fields->count() > 0) {
-                foreach ($fields as $field) {
-                    $field_ids[] = $field->id;
-                }
-
-                $fieldset->fields()->sync($field_ids);
-            }
-
-            return redirect()->route('fieldsets.show', [$fieldset->id])
-                ->with('success', trans('admin/custom_fields/message.fieldset.create.success'));
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
         }
 
-        return redirect()->back()->withInput()->withErrors($validator);
+        $fieldset->save();
+        $this->syncAutoAddFields($fieldset);
+
+        return redirect()->route('fieldsets.show', [$fieldset->id])
+            ->with('success', trans('admin/custom_fields/message.fieldset.create.success'));
+    }
+
+    /**
+     * Attach every CustomField flagged auto_add_to_fieldsets=1 to the
+     * given fieldset, assigning sequential order values + an explicit
+     * required=false pivot. Shared by create() and store() so both
+     * entry points produce consistent pivot rows. The prior
+     * sync($field_ids) call passed bare ids, which left order + required
+     * at their column defaults. Every auto-added field landed tied at
+     * order=0 and the first drag reorder was funky.
+     */
+    private function syncAutoAddFields(CustomFieldset $fieldset): void
+    {
+        $autoAddFieldIds = CustomField::where('auto_add_to_fieldsets', '=', '1')
+            ->orderBy('name')
+            ->pluck('id')
+            ->all();
+
+        if (empty($autoAddFieldIds)) {
+            return;
+        }
+
+        $pivot = [];
+        $order = 1;
+        foreach ($autoAddFieldIds as $fieldId) {
+            $pivot[(int) $fieldId] = ['order' => $order, 'required' => false];
+            $order++;
+        }
+
+        $fieldset->fields()->sync($pivot);
     }
 
     /**
      * Presents edit form for fieldset
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @param  int  $id
+     *
      * @since [v6.0.14]
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Illuminate\Auth\Access\AuthorizationException
      */
-    public function edit($id)
+    public function edit(CustomFieldset $fieldset): View|RedirectResponse
     {
         $this->authorize('create', CustomField::class);
 
-        if ($fieldset = CustomFieldset::find($id)) {
-            return view('custom_fields.fieldsets.edit')->with('item', $fieldset);
-        }
-
-        return redirect()->route('fields.index')->with('error', trans('admin/custom_fields/general.fieldset_does_not_exist', ['id' => $id]));
-
+        return view('custom_fields.fieldsets.view')->with('custom_fieldset', $fieldset);
     }
 
     /**
      * Saves updated fieldset data
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
-     * @param  int  $id
+     *
      * @since [v6.0.14]
-     * @return \Illuminate\Http\RedirectResponse
-     * @throws \Illuminate\Auth\Access\AuthorizationException
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, CustomFieldset $fieldset): RedirectResponse
     {
         $this->authorize('create', CustomField::class);
 
-        if ($fieldset = CustomFieldset::find($id)) {
+        $fieldset->name = $request->input('name');
 
-            $fieldset->name = $request->input('name');
-
-            if ($fieldset->save()) {
-                return redirect()->route('fields.index')->with('success', trans('admin/custom_fields/general.fieldset_updated'));
-            }
-
-            return redirect()->back()->withInput()->withErrors($fieldset->getErrors());
-
+        if ($fieldset->save()) {
+            return redirect()->route('fields.index')->withFragment('fieldsets')->with('success', trans('admin/custom_fields/general.fieldset_updated'));
         }
 
-        return redirect()->route('fields.index')->with('error', trans('admin/custom_fields/general.fieldset_does_not_exist', ['id' => $id]));
+        return redirect()->back()->withInput()->withErrors($fieldset->getErrors());
+
     }
 
     /**
      * Validates a custom fieldset and then deletes if it has no models associated.
      *
      * @author [Brady Wetherington] [<uberbrady@gmail.com>]
-     * @param  int $id
+     *
+     * @param  int  $id
+     *
      * @since [v1.8]
-     * @return View
-     * @throws \Illuminate\Auth\Access\AuthorizationException
      */
-    public function destroy($id)
+    public function destroy($id): RedirectResponse
     {
         $fieldset = CustomFieldset::find($id);
 
@@ -189,23 +202,23 @@ class CustomFieldsetsController extends Controller
             if ($models->count() == 0) {
                 $fieldset->delete();
 
-                return redirect()->route('fields.index')->with('success', trans('admin/custom_fields/message.fieldset.delete.success'));
+                return redirect()->route('fields.index')->withFragment('fieldsets')->with('success', trans('admin/custom_fields/message.fieldset.delete.success'));
             }
 
-            return redirect()->route('fields.index')->with('error', trans('admin/custom_fields/message.fieldset.delete.in_use'));
+            return redirect()->route('fields.index')->withFragment('fieldsets')->with('error', trans('admin/custom_fields/message.fieldset.delete.in_use'));
         }
 
-        return redirect()->route('fields.index')->with('error', trans('admin/custom_fields/message.fieldset.does_not_exist'));
+        return redirect()->route('fields.index')->withFragment('fieldsets')->with('error', trans('admin/custom_fields/message.fieldset.does_not_exist'));
     }
 
     /**
      * Associate the custom field with a custom fieldset.
      *
      * @author [Brady Wetherington] [<uberbrady@gmail.com>]
+     *
      * @since [v1.8]
-     * @return View
      */
-    public function associate(Request $request, $id)
+    public function associate(Request $request, $id): RedirectResponse
     {
         $set = CustomFieldset::find($id);
 
@@ -218,21 +231,22 @@ class CustomFieldsetsController extends Controller
                 }
             }
 
-            $results = $set->fields()->attach($request->input('field_id'), ['required' => ($request->input('required') == 'on'), 'order' => (int)$request->input('order', 1)]);
+            $set->fields()->attach($request->input('field_id'), ['required' => ($request->input('required') == 'on'), 'order' => (int) $request->input('order', 1)]);
 
             return redirect()->route('fieldsets.show', [$id])->with('success', trans('admin/custom_fields/message.field.create.assoc_success'));
         }
 
-        return redirect()->route('fieldsets.show', [$id])->with('error', 'No field selected.');
+        return redirect()->route('fieldsets.show', [$id])->with('error', trans('admin/custom_fields/message.field.none_selected'));
     }
 
     /**
      * Set the field in a fieldset to required
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
+     *
      * @since [v5.0]
      */
-    public function makeFieldRequired($fieldset_id, $field_id)
+    public function makeFieldRequired($fieldset_id, $field_id): RedirectResponse
     {
         $this->authorize('update', CustomField::class);
         $field = CustomField::findOrFail($field_id);
@@ -248,9 +262,10 @@ class CustomFieldsetsController extends Controller
      * Set the field in a fieldset to optional
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
+     *
      * @since [v5.0]
      */
-    public function makeFieldOptional($fieldset_id, $field_id)
+    public function makeFieldOptional($fieldset_id, $field_id): RedirectResponse
     {
         $this->authorize('update', CustomField::class);
         $field = CustomField::findOrFail($field_id);

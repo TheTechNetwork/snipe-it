@@ -1,19 +1,19 @@
 <?php
 
 return [
-    'example_company'    => 'Test Company Limited',
-    'example_defaultloc' => 'Building 1',
-    'example_category'   => 'Test Category',
-    'example_location'   => 'Building 2',
-    'example_manufacturer'  => 'Test Manufacturing Inc.',
-    'example_model'      => 'Test Model',
-    'example_supplier'   => 'Test Company Limited',
-    'labels_per_page'    => 'Štítky',
-    'support_fields'     => 'Polia',
-    'support_asset_tag'  => 'Tag',
+    'example_company' => 'Testovacia spoločnosť s obmedzením',
+    'example_defaultloc' => 'Budova 1',
+    'example_category' => 'Testovacia kategória',
+    'example_location' => 'Budova 2',
+    'example_manufacturer' => 'Testovacia výrobňa',
+    'example_model' => 'Testovací model',
+    'example_supplier' => 'Testovacia spoločnosť s obmedzením',
+    'labels_per_page' => 'Štítky',
+    'support_fields' => 'Polia',
+    'support_asset_tag' => 'Označenie',
     'support_1d_barcode' => '1D',
     'support_2d_barcode' => '2D',
-    'support_logo'       => 'Logo',
-    'support_title'      => 'Názov',
+    'support_logo' => 'Logo',
+    'support_title' => 'Názov',
 
 ];

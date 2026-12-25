@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'إخراج المواد الاستهلاكية لمستخدم',
-    'consumable_name'                   => 'اسم المادة الإستهلاكية',
-    'create'                            => 'إنشاء مادة إستهلاكية',
-    'item_no'                           => 'رقم القطعة.',
-    'remaining' 			            => 'المتبقية',
-    'total' 			                => 'المجموع',
-    'update'                            => 'تحديث المادة الإستهلاكية',
-);
+return [
+    'checkout' => 'إخراج المواد الاستهلاكية لمستخدم',
+    'consumable_name' => 'اسم المادة الإستهلاكية',
+    'create' => 'إنشاء مادة إستهلاكية',
+    'item_no' => 'رقم القطعة.',
+    'remaining' => 'المتبقية',
+    'total' => 'المجموع',
+    'update' => 'تحديث المادة الإستهلاكية',
+    'inventory_warning' => 'مخزون هذه المواد الاستهلاكية أقل من الحد الأدنى المحدد وهو :min_count',
+    'exclude_deleted' => 'استبعاد المواد الاستهلاكية المحذوفة',
+    'include_deleted' => 'تضمين المواد الاستهلاكية المحذوفة',
+    'only_deleted' => 'فقط المواد الاستهلاكية المحذوفة',
+    'mark_consumed' => 'تحديد كمستهلك',
+    'bulk_consume' => 'وضع علامة محددة كمستهلك',
+    'consumed_at' => 'مستهلك في',
+    'auto_consume_on_checkout' => 'Mark as consumed on checkout',
+    'auto_consume_on_checkout_help' => 'When enabled, every checkout of this consumable is automatically marked as consumed.',
+    'outstanding_bulk_consume_callout' => 'This consumable has :count outstanding distribution that has not been marked consumed.|This consumable has :count outstanding distributions that have not been marked consumed.',
+    'outstanding_bulk_consume_action' => 'تحديد كمستهلك',
+    'mark_outstanding_consumed_bulk_label' => 'Also mark every outstanding distribution as consumed',
+    'mark_outstanding_consumed_bulk_help' => 'When enabled, every row on the selected consumables that has not yet been marked consumed gets stamped consumed now.',
+    'auto_consume_checkout_notice' => 'This consumable is set to mark every checkout as consumed immediately and will show up under the Consumed tab of the consumable.',
+];

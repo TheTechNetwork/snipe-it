@@ -1,28 +1,28 @@
 <?php
 
-return array(
+return [
 
     'deleted' => 'Изтрит доставчик',
     'does_not_exist' => 'Несъществуващ доставчик.',
+    'assoc_items' => 'This supplier is currently associated with at least one asset, accessory, consumable, component, license, or maintenance record and cannot be deleted. Please update those items to no longer reference this supplier and try again. ',
 
+    'create' => [
+        'error' => 'Доставчикът не беше създаден. Моля, опитайте отново.',
+        'success' => 'Доставчикът е създаден.',
+    ],
 
-    'create' => array(
-        'error'   => 'Доставчикът не беше създаден. Моля, опитайте отново.',
-        'success' => 'Доставчикът е създаден.'
-    ),
+    'update' => [
+        'error' => 'Достъвчикът не беше обновен. Моля, опитайте отново',
+        'success' => 'Доставчикът е обновен.',
+    ],
 
-    'update' => array(
-        'error'   => 'Достъвчикът не беше обновен. Моля, опитайте отново',
-        'success' => 'Доставчикът е обновен.'
-    ),
-
-    'delete' => array(
-        'confirm'   => 'Сигурни ли сте, че искате да изтриете този доставчик?',
-        'error'   => 'Възникна проблем при изтриване на доставчика. Моля, опитайте отново.',
+    'delete' => [
+        'confirm' => 'Сигурни ли сте, че искате да изтриете този доставчик?',
+        'error' => 'Възникна проблем при изтриване на доставчика. Моля, опитайте отново.',
         'success' => 'Доставчикът е изтрит.',
-        'assoc_assets'	 => 'Този доставчик е текущо асоцииран с :asset_count актива и не може да бъде изтрит. Моля, променете връзките на моделите по отношение на този доставчик и опитайте отново. ',
-        'assoc_licenses'	 => 'Този доставчик е текущо асоцииран с :licenses_count лиценза и не може да бъде изтрит. Моля, променете връзките на лицензите по отношение на този доставчик и опитайте отново. ',
-        'assoc_maintenances'	 => 'Този доставчик е текущо асоцииран с :asset_maintenances_count инвентаризации и не може да бъде изтрит. Моля, променете връзките на инвентаризациите по отношение на този доставчик и опитайте отново. ',
-    )
+        'not_found' => 'Доставчика не е намерен.',
+        'bulk_success' => 'Supplier deleted successfully.|:count suppliers were deleted successfully.',
+        'partial_success' => '.',
+    ],
 
-);
+];

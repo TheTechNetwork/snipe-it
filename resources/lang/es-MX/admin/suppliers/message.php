@@ -1,28 +1,28 @@
 <?php
 
-return array(
+return [
 
     'deleted' => 'Proveedor eliminado',
-    'does_not_exist' => 'Proveedor does not exist.',
+    'does_not_exist' => 'El proveedor no existe.',
+    'assoc_items' => 'This supplier is currently associated with at least one asset, accessory, consumable, component, license, or maintenance record and cannot be deleted. Please update those items to no longer reference this supplier and try again. ',
 
+    'create' => [
+        'error' => 'El proveedor no fue creado, por favor inténtelo de nuevo.',
+        'success' => 'Proveedor creado con éxito.',
+    ],
 
-    'create' => array(
-        'error'   => 'Proveedor no creado, Intentalo de nuevo.',
-        'success' => 'Proveedor creado.'
-    ),
+    'update' => [
+        'error' => 'El proveedor no fue actualizado, por favor inténtelo de nuevo',
+        'success' => 'Proveedor actualizado.',
+    ],
 
-    'update' => array(
-        'error'   => 'Proveedor no actualizado, Intentalo de nuevo',
-        'success' => 'Proveedor actualizado.'
-    ),
+    'delete' => [
+        'confirm' => '¿Está seguro de que desea eliminar este proveedor?',
+        'error' => 'Hubo un problema al eliminar el proveedor, por favor inténtelo de nuevo.',
+        'success' => 'Proveedor eliminado correctamente.',
+        'not_found' => 'Proveedor no encontrado.',
+        'bulk_success' => 'Supplier deleted successfully.|:count suppliers were deleted successfully.',
+        'partial_success' => '.',
+    ],
 
-    'delete' => array(
-        'confirm'   => '¿Está seguro de que desea eliminar este proveedor?',
-        'error'   => 'Ha habido un problema eliminando el Proveedor. Intentalo de nuevo.',
-        'success' => 'Proveedor eliminado.',
-        'assoc_assets'	 => 'Este proveedor esta asociado a uno o más modelos y no puede ser eliminado. ',
-        'assoc_licenses'	 => 'Este proveedor está actualmente asociado con :licenses_count licencia(s) y no puede ser eliminado. Por favor, actualiza tus licencias para no referenciar este proveedor e inténtalo de nuevo. ',
-        'assoc_maintenances'	 => 'Este proveedor está actualmente asociado con :asset_maintenances_count mantenedor(es) de activo y no puede ser eliminado. Por favor, actualiza tus mantenedores de activo para no referenciar este proveedor e inténtalo de nuevo. ',
-    )
-
-);
+];

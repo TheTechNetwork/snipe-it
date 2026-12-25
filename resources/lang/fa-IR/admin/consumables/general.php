@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'پرداخت هزینه قابل مصرف به کاربر',
-    'consumable_name'                   => 'نام های مصرفی',
-    'create'                            => 'ایجاد مواد مصرفی',
-    'item_no'                           => 'شماره مورد ',
-    'remaining' 			            => 'یاقیمانده',
-    'total' 			                => 'مجموع',
-    'update'                            => 'به روز رسانی لوازم مصرفي',
-);
+return [
+    'checkout' => 'پرداخت هزینه قابل مصرف به کاربر',
+    'consumable_name' => 'نام های مصرفی',
+    'create' => 'ایجاد مواد مصرفی',
+    'item_no' => 'شماره مورد ',
+    'remaining' => 'یاقیمانده',
+    'total' => 'مجموع',
+    'update' => 'به روز رسانی لوازم مصرفي',
+    'inventory_warning' => 'موجودی این قلم مصرفی کمتر از حداقل مقدار :min_count است',
+    'exclude_deleted' => 'مستثنی کردن اقلام مصرفی حذف‌شده',
+    'include_deleted' => 'شامل کردن اقلام مصرفی حذف‌شده',
+    'only_deleted' => 'فقط اقلام مصرفی حذف‌شده',
+    'mark_consumed' => 'علامت‌گذاری به عنوان مصرف‌شده',
+    'bulk_consume' => 'علامت‌گذاری موارد انتخابی به عنوان مصرف‌شده',
+    'consumed_at' => 'مصرف‌شده در',
+    'auto_consume_on_checkout' => 'Mark as consumed on checkout',
+    'auto_consume_on_checkout_help' => 'When enabled, every checkout of this consumable is automatically marked as consumed.',
+    'outstanding_bulk_consume_callout' => 'This consumable has :count outstanding distribution that has not been marked consumed.|This consumable has :count outstanding distributions that have not been marked consumed.',
+    'outstanding_bulk_consume_action' => 'علامت‌گذاری به عنوان مصرف‌شده',
+    'mark_outstanding_consumed_bulk_label' => 'Also mark every outstanding distribution as consumed',
+    'mark_outstanding_consumed_bulk_help' => 'When enabled, every row on the selected consumables that has not yet been marked consumed gets stamped consumed now.',
+    'auto_consume_checkout_notice' => 'This consumable is set to mark every checkout as consumed immediately and will show up under the Consumed tab of the consumable.',
+];

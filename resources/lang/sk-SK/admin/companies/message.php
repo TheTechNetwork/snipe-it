@@ -1,20 +1,23 @@
 <?php
 
 return [
-    'does_not_exist' => 'Company does not exist.',
-    'deleted'        => 'Deleted company',
-    'assoc_users'    => 'This company is currently associated with at least one model and cannot be deleted. Please update your models to no longer reference this company and try again. ',
+    'does_not_exist' => 'Spoločnosť neexistuje.',
+    'deleted' => 'Zmazané spoločnosti',
+    'assoc_users' => 'Táto spoločnosť je momentálne priradená minimálne k jednej ďalšej položke (lokalita, používateľ, licencia, majetok atď.) v Snipe-IT, preto ju nie je možné odstrániť. Upravte príslušné záznamy tak, aby na túto spoločnosť už neodkazovali, a skúste to znova. ',
     'create' => [
-        'error'   => 'Company was not created, please try again.',
-        'success' => 'Company created successfully.',
+        'error' => 'Spoločnosť nebola pridaná, prosím skúste znovu.',
+        'success' => 'Spoločnosť bola úspešne pridaná.',
     ],
     'update' => [
-        'error'   => 'Company was not updated, please try again',
-        'success' => 'Company updated successfully.',
+        'error' => 'Spoločnosť nebola upravená, prosím skúste znovu',
+        'success' => 'Spoločnosť bola úspešne upravená.',
     ],
     'delete' => [
-        'confirm' => 'Are you sure you wish to delete this company?',
-        'error'   => 'There was an issue deleting the company. Please try again.',
-        'success' => 'The Company was deleted successfully.',
+        'confirm' => 'Ste si istý, že chcete zmazať túto spoločnosť?',
+        'error' => 'Pri mazaní spoločnosti nastal problém. Skúste znovu.',
+        'success' => 'Spoločnosť bola úspešne zmazaná.',
+        'bulk_success' => 'Spoločnosť bola úspešne odstránená.|:count spoločností bolo úspešne odstránených.',
+        'partial_success' => 'Spoločnosť bola úspešne odstránená. Ďalšie informácie nájdete nižšie. | :count spoločností bolo úspešne odstránených. Ďalšie informácie nájdete nižšie.',
     ],
+    'webhook_fields_require_superuser' => 'Polia konfigurácie webhooku (:fields) môže upravovať iba superpoužívateľ.',
 ];

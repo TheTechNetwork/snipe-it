@@ -1,63 +1,69 @@
 <?php
 
-return array(
+return [
 
-    'field' => array(
-        'invalid'   => 'Tokio lauko nėra.',
-        'already_added'   => 'Laukas jau pridėtas',
+    'field' => [
+        'invalid' => 'Tokio lauko nėra.',
+        'already_added' => 'Laukas jau pridėtas',
+        'none_selected' => 'Nepasirinktas joks laukas',
 
-        'create' => array(
-            'error'   => 'Laukas nebuvo sukurtas, bandykite dar kartą.',
-            'success' => 'Laukas sukurtas sėkmingai.',
-            'assoc_success' => 'Laukas sėkmingai įtrauktas į laukų rinkinį.'
-        ),
+        'create' => [
+            'error' => 'Laukas nebuvo sukurtas, bandykite dar kartą.',
+            'success' => 'Laukas sėkmingai sukurtas.',
+            'assoc_success' => 'Laukas sėkmingai įtrauktas į laukų rinkinį.',
+        ],
 
-        'update' => array(
-            'error'   => 'Laukas nebuvo atnaujintas, bandykite dar kartą',
-            'success' => 'Laukas atnaujintas sėkmingai.'
-        ),
+        'update' => [
+            'error' => 'Laukas nebuvo atnaujintas, bandykite dar kartą',
+            'success' => 'Laukas sėkmingai atnaujintas.',
+        ],
 
-        'delete' => array(
-            'confirm'   	=> 'Ar tikrai norite panaikinti šį lauką?',
-            'error'   => 'Bandant panaikinti lauką įvyko klaida. Bandykite dar kartą.',
-            'success' => 'Laukas panaikintas sėkmingai.',
-            'in_use'   => 'Laukas yra naudojamas.',
-        )
+        'delete' => [
+            'confirm' => 'Ar tikrai norite ištrinti šį lauką?',
+            'error' => 'Bandant ištrinti lauką įvyko klaida. Bandykite dar kartą.',
+            'success' => 'Laukas sėkmingai ištrintas.',
+            'in_use' => 'Laukas yra naudojamas.',
+            'in_use_named' => ':name vis dar susietas su bent vienu laukų rinkiniu, todėl negali būti ištrintas.',
+            'bulk_success' => 'Laukas sėkmingai ištrintas.|Laukai (:count) sėkmingai ištrinti.',
+            'partial_success' => ':count laukas buvo sėkmingai ištrintas, tačiau kitų ištrinti nepavyko. Daugiau informacijos rasite žemiau.|Laukai (:count) buvo sėkmingai ištrinti, tačiau kitų ištrinti nepavyko. Daugiau informacijos rasite žemiau.',
+        ],
 
-    ),
+    ],
 
-    'fieldset' => array(
+    'fieldset' => [
 
         'does_not_exist' => 'Tokio laukų rinkinio nėra',
 
-        'create' => array(
-            'error'   => 'Laukas nebuvo sukurtas, bandykite dar kartą.',
-            'success' => 'Laukų rinkinys sukurtas sėkmingai.'
-        ),
+        'create' => [
+            'error' => 'Laukas nebuvo sukurtas, bandykite dar kartą.',
+            'success' => 'Laukų rinkinys sėkmingai sukurtas.',
+        ],
 
-        'update' => array(
-            'error'   => 'Laukų rinkinys nebuvo atnaujintas, bandykite dar kartą',
-            'success' => 'Laukų rinkinys atnaujintas sėkmingai.'
-        ),
+        'update' => [
+            'error' => 'Laukų rinkinys nebuvo atnaujintas, bandykite dar kartą',
+            'success' => 'Laukų rinkinys sėkmingai atnaujintas.',
+        ],
 
-        'delete' => array(
-            'confirm'   	=> 'Ar tikrai norite panaikinti šį laukų rinkinį?',
-            'error'   => 'Bandant panaikinti laukų rinkinį įvyko klaida. Bandykite dar kartą.',
-            'success' => 'Laukų rinkinys panaikintas sėkmingai.',
-            'in_use'   => 'Laukų rinkinys yra naudojamas.',
-        )
+        'delete' => [
+            'confirm' => 'Ar tikrai norite ištrinti šį laukų rinkinį?',
+            'error' => 'Bandant ištrinti laukų rinkinį įvyko klaida. Bandykite dar kartą.',
+            'success' => 'Laukų rinkinys sėkmingai ištrintas.',
+            'in_use' => 'Laukų rinkinys yra naudojamas.',
+            'in_use_named' => ':name vis dar susietas su bent vienu turto modeliu, todėl negali būti ištrintas.',
+            'bulk_success' => 'Laukų rinkinys sėkmingai ištrintas.|Laukų rinkiniai (:count) sėkmingai ištrinti.',
+            'partial_success' => ':count laukų rinkinys buvo sėkmingai ištrintas, tačiau kitų ištrinti nepavyko. Daugiau informacijos rasite žemiau.|Laukų rinkiniai (:count) buvo sėkmingai ištrinti, tačiau kitų ištrinti nepavyko. Daugiau informacijos rasite žemiau.',
+        ],
 
-    ),
+        'clone' => [
+            'success' => 'Laukų rinkinys sėkmingai klonuotas.',
+        ],
 
-    'fieldset_default_value' => array(
+    ],
+
+    'fieldset_default_value' => [
 
         'error' => 'Klaida tikrinant numatytąsias laukų reikšmes.',
 
-    ),
+    ],
 
-
-
-
-
-
-);
+];

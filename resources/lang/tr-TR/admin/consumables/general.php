@@ -1,11 +1,25 @@
 <?php
 
-return array(
-    'checkout'                          => 'Kullanıcıya Sarf malzemesi Satın Alma',
-    'consumable_name'                   => 'Sarf Malzemesi Adı',
-    'create'                            => 'Sarf Malzemesi Oluştur',
-    'item_no'                           => 'Nesne numarası.',
-    'remaining' 			            => 'Kalan',
-    'total' 			                => 'Toplam',
-    'update'                            => 'Sarf malzemesini Güncelle',
-);
+return [
+    'checkout' => 'Kullanıcıya Sarf malzemesi Satın Alma',
+    'consumable_name' => 'Sarf Malzemesi Adı',
+    'create' => 'Sarf Malzemesi Oluştur',
+    'item_no' => 'Nesne numarası.',
+    'remaining' => 'Kalan',
+    'total' => 'Toplam',
+    'update' => 'Sarf malzemesini Güncelle',
+    'inventory_warning' => 'Bu tüketilebilir ürünün stoğu, minimum :min_count miktarının altındadır',
+    'exclude_deleted' => 'Silinmiş Sarf Malzemelerini Hariç Tut',
+    'include_deleted' => 'Silinmiş Sarf Malzemelerini Dahil Et',
+    'only_deleted' => 'Yalnızca Silinmiş Sarf Malzemeleri',
+    'mark_consumed' => 'Mark as consumed',
+    'bulk_consume' => 'Mark selected as consumed',
+    'consumed_at' => 'Consumed on',
+    'auto_consume_on_checkout' => 'Mark as consumed on checkout',
+    'auto_consume_on_checkout_help' => 'When enabled, every checkout of this consumable is automatically marked as consumed.',
+    'outstanding_bulk_consume_callout' => 'This consumable has :count outstanding distribution that has not been marked consumed.|This consumable has :count outstanding distributions that have not been marked consumed.',
+    'outstanding_bulk_consume_action' => 'Mark as consumed',
+    'mark_outstanding_consumed_bulk_label' => 'Also mark every outstanding distribution as consumed',
+    'mark_outstanding_consumed_bulk_help' => 'When enabled, every row on the selected consumables that has not yet been marked consumed gets stamped consumed now.',
+    'auto_consume_checkout_notice' => 'This consumable is set to mark every checkout as consumed immediately and will show up under the Consumed tab of the consumable.',
+];
