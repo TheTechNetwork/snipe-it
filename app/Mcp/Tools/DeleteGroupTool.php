@@ -30,7 +30,7 @@ class DeleteGroupTool extends Tool
             return $denied;
         }
 
-        if (! Gate::allows('superuser')) {
+        if (! Gate::allows('superuser') || ! Gate::allows('delete', Group::class)) {
             return Response::make(Response::error(trans('mcp.unauthorized')));
         }
 
