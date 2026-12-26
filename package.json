@@ -14,7 +14,7 @@
         "screenshotter": "node .screenshotter/src/screenshotter.mjs"
     },
     "engines": {
-        "node": ">=18.12.0"
+        "node": ">=22.12.0"
     },
     "devDependencies": {
         "all-contributors-cli": "^6.26.1",
@@ -120,6 +120,9 @@
         "undeclared-identifiers": "npm:@unabandoned/undeclared-identifiers@^1.1.12",
         "url": "npm:@unabandoned/url@^0.11.11",
         "util": "npm:@unabandoned/util@^0.12.14",
-        "websocket-driver": "^0.8.3"
+        "websocket-driver": "^0.8.3",
+        "debug": "npm:@unabandoned/debug@^5.0.0",
+        "http-errors": "npm:@unabandoned/http-errors@^3.0.0",
+        "mime-types": "npm:@unabandoned/mime-types@^4.0.0"
     }
 }
