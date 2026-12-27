@@ -126,8 +126,15 @@ class UnacceptedAcceptancesSearchTest extends TestCase
     #[Test]
     public function search_matches_the_assignee_user_name(): void
     {
+        // Pin Carol's username and email too: the search looks at both, and
+        // the faker values can contain "smith".
         $bob = User::factory()->create(['first_name' => 'Bob', 'last_name' => 'Smith']);
-        $carol = User::factory()->create(['first_name' => 'Carol', 'last_name' => 'Jones']);
+        $carol = User::factory()->create([
+            'first_name' => 'Carol',
+            'last_name' => 'Jones',
+            'username' => 'carol.jones',
+            'email' => 'carol.jones@example.test',
+        ]);
 
         // Pin the underlying asset chain on both acceptances so that
         // an auto-created AssetModel / Category / Manufacturer /
