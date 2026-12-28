@@ -57,6 +57,9 @@ mix
       "./node_modules/bootstrap-table/dist/bootstrap-table.css",
       "./public/css/build/app.css",
       "./node_modules/select2/dist/css/select2.css",
+      "./node_modules/fullcalendar/skeleton.css",
+      "./node_modules/fullcalendar/themes/classic/theme.css",
+      "./node_modules/fullcalendar/themes/classic/palette.css",
       "./public/css/build/overrides.css",
     ],
     "./public/css/dist/all.css"
@@ -94,7 +97,7 @@ mix
  * Copy Chart.js file (it's big, and used in only one place)
  */
 mix
-    .copy('./node_modules/chart.js/dist/Chart.min.js', 'public/js/dist')
+    .copy('./node_modules/chart.js/dist/chart.umd.min.js', 'public/js/dist/Chart.min.js')
 
 // Combine main SnipeIT JS files
 mix
@@ -113,7 +116,7 @@ mix
   ).sourceMaps(true, 'source-map', 'source-map').version();
 
 /**
- * Standalone chunk for calendar pages. FullCalendar v6 is
+ * Standalone chunk for calendar pages. FullCalendar is
  * ES-module-first and ~200KB; keeping it out of the always-loaded
  * all.js bundle so pages that don't render a calendar don't pay the
  * cost. Exposes window.snipeitCalendar.init(elementId, config) so
@@ -151,6 +154,7 @@ mix
         [
             "./resources/assets/js/dragtable.js",
             './node_modules/bootstrap-table/dist/bootstrap-table.js',
+            './resources/assets/js/bootstrap-table-toggle-all.js',
             './node_modules/bootstrap-table/dist/extensions/mobile/bootstrap-table-mobile.js',
             './node_modules/bootstrap-table/dist/extensions/export/bootstrap-table-export.js',
             './node_modules/bootstrap-table/dist/extensions/cookie/bootstrap-table-cookie.js',

@@ -15,7 +15,7 @@ Route::group(['prefix' => 'licenses', 'middleware' => ['auth']], function () {
     Route::get('{license}/checkout/{seatId?}', [Licenses\LicenseCheckoutController::class, 'create'])
         ->where(['license' => '[0-9]+', 'seatId' => '[0-9]+'])
         ->name('licenses.checkout')
-        ->breadcrumbs(fn (Trail $trail, License $license) => $trail->parent('licenses.show', $license)
+        ->breadcrumbs(fn (Trail $trail, License $license) => $trail->parent('licenses.show', license: $license)
             ->push(trans('general.checkout'), route('licenses.checkout', $license))
         );
 
@@ -28,7 +28,7 @@ Route::group(['prefix' => 'licenses', 'middleware' => ['auth']], function () {
     Route::get('{licenseSeat}/checkin/{backto?}', [Licenses\LicenseCheckinController::class, 'create'])
         ->where('licenseSeat', '[0-9]+')
         ->name('licenses.checkin')
-        ->breadcrumbs(fn (Trail $trail, LicenseSeat $licenseSeat) => $trail->parent('licenses.show', $licenseSeat->license)
+        ->breadcrumbs(fn (Trail $trail, LicenseSeat $licenseSeat) => $trail->parent('licenses.show', license: $licenseSeat->license)
             ->push(trans('general.checkin'), route('licenses.checkin', $licenseSeat))
         );
 

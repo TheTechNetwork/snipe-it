@@ -25,6 +25,102 @@ parameters:
 			path: app/Actions/CheckoutRequests/CreateCheckoutRequestAction.php
 
 		-
+			message: '#^Relation ''accessories'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Companies/DestroyCompanyAction.php
+
+		-
+			message: '#^Relation ''assets'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Companies/DestroyCompanyAction.php
+
+		-
+			message: '#^Relation ''children'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Companies/DestroyCompanyAction.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Companies/DestroyCompanyAction.php
+
+		-
+			message: '#^Relation ''consumables'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Companies/DestroyCompanyAction.php
+
+		-
+			message: '#^Relation ''licenses'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Companies/DestroyCompanyAction.php
+
+		-
+			message: '#^Relation ''users'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Companies/DestroyCompanyAction.php
+
+		-
+			message: '#^Relation ''accessories'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Manufacturers/DestroyManufacturerAction.php
+
+		-
+			message: '#^Relation ''assets'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Manufacturers/DestroyManufacturerAction.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Manufacturers/DestroyManufacturerAction.php
+
+		-
+			message: '#^Relation ''consumables'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Manufacturers/DestroyManufacturerAction.php
+
+		-
+			message: '#^Relation ''licenses'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Manufacturers/DestroyManufacturerAction.php
+
+		-
+			message: '#^Relation ''accessories'' is not found in App\\Models\\Supplier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Suppliers/DestroySupplierAction.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Supplier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Suppliers/DestroySupplierAction.php
+
+		-
+			message: '#^Relation ''consumables'' is not found in App\\Models\\Supplier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Suppliers/DestroySupplierAction.php
+
+		-
+			message: '#^Relation ''uploads'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Actions/Users/MergeUsersAction.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 3
@@ -91,13 +187,13 @@ parameters:
 			path: app/Console/Commands/CleanOldCheckoutRequests.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Accessory\:\:\$first_name\.$#'
+			message: '#^Access to an undefined property App\\Models\\Asset\:\:\$first_name\.$#'
 			identifier: property.notFound
 			count: 2
 			path: app/Console/Commands/FixDoubleEscape.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Accessory\:\:\$last_name\.$#'
+			message: '#^Access to an undefined property App\\Models\\Asset\:\:\$last_name\.$#'
 			identifier: property.notFound
 			count: 2
 			path: app/Console/Commands/FixDoubleEscape.php
@@ -199,12 +295,6 @@ parameters:
 			path: app/Console/Commands/LdapTroubleshooter.php
 
 		-
-			message: '#^Property App\\Models\\IdeHelperUser\:\:\$deleted_at \(Illuminate\\Support\\Carbon\|null\) does not accept float\|int\|string\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Console/Commands/MergeUsersByUsername.php
-
-		-
 			message: '#^Method App\\Console\\Commands\\NormalizeUserNames\:\:handle\(\) should return int but return statement is missing\.$#'
 			identifier: return.missing
 			count: 1
@@ -214,6 +304,12 @@ parameters:
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:withTrashed\(\)\.$#'
 			identifier: method.notFound
 			count: 2
+			path: app/Console/Commands/PurgeEulaPDFs.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
 			path: app/Console/Commands/PurgeEulaPDFs.php
 
 		-
@@ -230,6 +326,12 @@ parameters:
 
 		-
 			message: '#^Offset int does not exist on array\<string, string\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Console/Commands/ReEncodeCustomFieldNames.php
+
+		-
+			message: '#^Offset int does not exist on non\-empty\-array\<string, string\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: app/Console/Commands/ReEncodeCustomFieldNames.php
@@ -463,6 +565,12 @@ parameters:
 			path: app/Helpers/Helper.php
 
 		-
+			message: '#^Relation ''availableAssets'' is not found in App\\Models\\AssetModel model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Helpers/Helper.php
+
+		-
 			message: '#^Strict comparison using \!\=\= between int and false will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -481,12 +589,6 @@ parameters:
 			path: app/Http/Controllers/Accessories/AccessoriesController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Accessories/AccessoriesController.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:adjustQuantity\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -494,6 +596,12 @@ parameters:
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:orderItems\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Accessories/AccessoriesController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\:\:withTrashed\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Http/Controllers/Accessories/AccessoriesController.php
@@ -513,7 +621,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Accessory\:\:\$checkout_qty\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Accessories/AccessoryCheckoutController.php
 
 		-
@@ -549,18 +657,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Api/AccessoriesController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:adjustQuantity\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Api/AccessoriesController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
 			count: 2
 			path: app/Http/Controllers/Api/AccessoriesController.php
 
@@ -601,18 +697,6 @@ parameters:
 			path: app/Http/Controllers/Api/AccessoriesController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\SnipeModel\:\:\$fieldset_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/AssetModelsController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Api/AssetModelsController.php
-
-		-
 			message: '#^PHPDoc tag @param for parameter \$request with type App\\Http\\Requests\\ImageUploadRequest is not subtype of native type App\\Http\\Requests\\StoreAssetModelRequest\.$#'
 			identifier: parameter.phpDocType
 			count: 1
@@ -622,6 +706,24 @@ parameters:
 			message: '#^PHPDoc tag @return with type Illuminate\\Http\\Response is incompatible with native type Illuminate\\Http\\JsonResponse\.$#'
 			identifier: return.phpDocType
 			count: 1
+			path: app/Http/Controllers/Api/AssetModelsController.php
+
+		-
+			message: '#^Relation ''archivedAssets'' is not found in App\\Models\\AssetModel model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/AssetModelsController.php
+
+		-
+			message: '#^Relation ''assignedAssets'' is not found in App\\Models\\AssetModel model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/AssetModelsController.php
+
+		-
+			message: '#^Relation ''availableAssets'' is not found in App\\Models\\AssetModel model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
 			path: app/Http/Controllers/Api/AssetModelsController.php
 
 		-
@@ -667,12 +769,6 @@ parameters:
 			path: app/Http/Controllers/Api/AssetsController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Api/CategoriesController.php
-
-		-
 			message: '#^Method Illuminate\\Filesystem\\FilesystemAdapter\:\:url\(\) invoked with 2 parameters, 1 required\.$#'
 			identifier: arguments.count
 			count: 1
@@ -709,26 +805,50 @@ parameters:
 			path: app/Http/Controllers/Api/CompaniesController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
+			message: '#^Relation ''accessories'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/CompaniesController.php
+
+		-
+			message: '#^Relation ''assets'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/CompaniesController.php
+
+		-
+			message: '#^Relation ''children'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/CompaniesController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/CompaniesController.php
+
+		-
+			message: '#^Relation ''consumables'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/CompaniesController.php
+
+		-
+			message: '#^Relation ''licenses'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/CompaniesController.php
+
+		-
+			message: '#^Relation ''users'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
 			path: app/Http/Controllers/Api/CompaniesController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Api/ComponentsController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:adjustQuantity\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Api/ComponentsController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
 			count: 2
 			path: app/Http/Controllers/Api/ComponentsController.php
 
@@ -783,24 +903,12 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Consumable\:\:\$checkout_qty\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 3
 			path: app/Http/Controllers/Api/ConsumablesController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Api/ConsumablesController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:adjustQuantity\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Api/ConsumablesController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
 			count: 2
 			path: app/Http/Controllers/Api/ConsumablesController.php
 
@@ -829,8 +937,14 @@ parameters:
 			path: app/Http/Controllers/Api/ConsumablesController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CustomField\:\:\$pivot\.$#'
-			identifier: property.notFound
+			message: '#^Relation ''outstandingAssignments'' is not found in App\\Models\\Consumable model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/ConsumablesController.php
+
+		-
+			message: '#^Relation ''adminuser'' is not found in App\\Models\\CustomField model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Api/CustomFieldsController.php
 
@@ -847,16 +961,40 @@ parameters:
 			path: app/Http/Controllers/Api/CustomFieldsetsController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\SnipeModel\:\:\$created_by\.$#'
-			identifier: property.notFound
+			message: '#^Relation ''accessories'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
-			path: app/Http/Controllers/Api/DepartmentsController.php
+			path: app/Http/Controllers/Api/DashboardController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Api/DepartmentsController.php
+			message: '#^Relation ''assets'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/DashboardController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/DashboardController.php
+
+		-
+			message: '#^Relation ''consumables'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/DashboardController.php
+
+		-
+			message: '#^Relation ''licenses'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/DashboardController.php
+
+		-
+			message: '#^Relation ''users'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/DashboardController.php
 
 		-
 			message: '#^Method Illuminate\\Filesystem\\FilesystemAdapter\:\:url\(\) invoked with 2 parameters, 1 required\.$#'
@@ -913,30 +1051,6 @@ parameters:
 			path: app/Http/Controllers/Api/LocationsController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\SnipeModel\:\:\$company\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Api/LocationsController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Location\>\:\:\$company_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Api/LocationsController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Api/LocationsController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:isValid\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Api/LocationsController.php
-
-		-
 			message: '#^Method App\\Http\\Transformers\\AssetsTransformer\:\:transformAssets\(\) invoked with 3 parameters, 2 required\.$#'
 			identifier: arguments.count
 			count: 2
@@ -949,25 +1063,19 @@ parameters:
 			path: app/Http/Controllers/Api/LocationsController.php
 
 		-
-			message: '#^Property App\\Models\\SnipeModel\:\:\$company_id is not readable\.$#'
-			identifier: property.writeOnly
-			count: 3
-			path: app/Http/Controllers/Api/LocationsController.php
+			message: '#^Relation ''maintenances'' is not found in App\\Models\\MaintenanceType model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/MaintenanceTypesController.php
 
 		-
-			message: '#^Property App\\Models\\SnipeModel\:\:\$parent_id is not readable\.$#'
-			identifier: property.writeOnly
-			count: 4
-			path: app/Http/Controllers/Api/LocationsController.php
-
-		-
-			message: '#^Call to method Illuminate\\Support\\Collection\<\*NEVER\*,\*NEVER\*\>\:\:isEmpty\(\) will always evaluate to true\.$#'
+			message: '#^Call to method Illuminate\\Support\\Collection\<int,\*NEVER\*\>\:\:isEmpty\(\) will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
 			path: app/Http/Controllers/Api/MaintenancesController.php
 
 		-
-			message: '#^Call to method Illuminate\\Support\\Collection\<\*NEVER\*,\*NEVER\*\>\:\:isNotEmpty\(\) will always evaluate to false\.$#'
+			message: '#^Call to method Illuminate\\Support\\Collection\<int,\*NEVER\*\>\:\:isNotEmpty\(\) will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 1
 			path: app/Http/Controllers/Api/MaintenancesController.php
@@ -979,10 +1087,28 @@ parameters:
 			path: app/Http/Controllers/Api/MaintenancesController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Api/ManufacturersController.php
+			message: '#^Relation ''completedByUser'' is not found in App\\Models\\Maintenance model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/MaintenancesController.php
+
+		-
+			message: '#^Relation ''maintenanceType'' is not found in App\\Models\\Maintenance model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/MaintenancesController.php
+
+		-
+			message: '#^Relation ''responsibleParty'' is not found in App\\Models\\Maintenance model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/MaintenancesController.php
+
+		-
+			message: '#^Relation ''supplier'' is not found in App\\Models\\Maintenance model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/MaintenancesController.php
 
 		-
 			message: '#^Method Illuminate\\Filesystem\\FilesystemAdapter\:\:url\(\) invoked with 2 parameters, 1 required\.$#'
@@ -1003,6 +1129,36 @@ parameters:
 			path: app/Http/Controllers/Api/ManufacturersController.php
 
 		-
+			message: '#^Relation ''accessories'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/ManufacturersController.php
+
+		-
+			message: '#^Relation ''assets'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/ManufacturersController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Api/ManufacturersController.php
+
+		-
+			message: '#^Relation ''consumables'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/ManufacturersController.php
+
+		-
+			message: '#^Relation ''licenses'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Api/ManufacturersController.php
+
+		-
 			message: '#^PHPDoc tag @return with type Illuminate\\Http\\Response is incompatible with native type Illuminate\\Http\\JsonResponse\.$#'
 			identifier: return.phpDocType
 			count: 1
@@ -1019,12 +1175,6 @@ parameters:
 			identifier: return.phpDocType
 			count: 1
 			path: app/Http/Controllers/Api/PredefinedKitsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Controllers\\Api\\ProfileController\:\:\$validation\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/ProfileController.php
 
 		-
 			message: '#^Left side of && is always true\.$#'
@@ -1057,12 +1207,6 @@ parameters:
 			path: app/Http/Controllers/Api/SuppliersController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Api/SuppliersController.php
-
-		-
 			message: '#^Method Illuminate\\Filesystem\\FilesystemAdapter\:\:url\(\) invoked with 2 parameters, 1 required\.$#'
 			identifier: arguments.count
 			count: 1
@@ -1071,6 +1215,24 @@ parameters:
 		-
 			message: '#^PHPDoc tag @return with type Illuminate\\Http\\Response is incompatible with native type array\.$#'
 			identifier: return.phpDocType
+			count: 1
+			path: app/Http/Controllers/Api/SuppliersController.php
+
+		-
+			message: '#^Relation ''accessories'' is not found in App\\Models\\Supplier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/SuppliersController.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Supplier model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/SuppliersController.php
+
+		-
+			message: '#^Relation ''consumables'' is not found in App\\Models\\Supplier model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Api/SuppliersController.php
 
@@ -1133,12 +1295,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: app/Http/Controllers/Assets/AssetCheckinController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Assets\\AssetCheckoutController\:\:create\(\) should return Illuminate\\Contracts\\View\\View but returns Illuminate\\Http\\RedirectResponse\.$#'
-			identifier: return.type
-			count: 3
-			path: app/Http/Controllers/Assets/AssetCheckoutController.php
 
 		-
 			message: '#^Property App\\Models\\SnipeModel\:\:\$location_id is not readable\.$#'
@@ -1231,6 +1387,12 @@ parameters:
 			path: app/Http/Controllers/Assets/AssetsController.php
 
 		-
+			message: '#^Loose comparison using \!\= between \*NEVER\* and '''' will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/Assets/BulkAssetsController.php
+
+		-
 			message: '#^Method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Illuminate\\Database\\Eloquent\\Model,Illuminate\\Database\\Eloquent\\Model\>\:\:disassociate\(\) invoked with 1 parameter, 0 required\.$#'
 			identifier: arguments.count
 			count: 1
@@ -1315,20 +1477,14 @@ parameters:
 			path: app/Http/Controllers/BulkSuppliersController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/CategoriesController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
+			message: '#^PHPDoc tag @param for parameter \$request with type Illuminate\\Http\\Request is not subtype of native type App\\Http\\Requests\\ImageUploadRequest\.$#'
+			identifier: parameter.phpDocType
+			count: 1
 			path: app/Http/Controllers/CompaniesController.php
 
 		-
-			message: '#^PHPDoc tag @param for parameter \$request with type Illuminate\\Http\\Request is not subtype of native type App\\Http\\Requests\\ImageUploadRequest\.$#'
-			identifier: parameter.phpDocType
+			message: '#^Relation ''children'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/CompaniesController.php
 
@@ -1365,7 +1521,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Component\:\:\$checkout_qty\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Components/ComponentCheckoutController.php
 
 		-
@@ -1377,12 +1533,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Components/ComponentsController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
 			count: 2
 			path: app/Http/Controllers/Components/ComponentsController.php
 
@@ -1429,12 +1579,6 @@ parameters:
 			path: app/Http/Controllers/Consumables/ConsumablesController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Consumables/ConsumablesController.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:adjustQuantity\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1469,18 +1613,6 @@ parameters:
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 1
 			path: app/Http/Controllers/CustomFieldsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CustomField\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/CustomFieldsetsController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/DepartmentsController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Depreciation\:\:\$depreciation_method\.$#'
@@ -1639,12 +1771,6 @@ parameters:
 			path: app/Http/Controllers/Licenses/LicensesController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/LocationsController.php
-
-		-
 			message: '#^Property App\\Models\\IdeHelperActionlog\:\:\$created_at \(Illuminate\\Support\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -1679,18 +1805,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: app/Http/Controllers/MaintenancesController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SnipeModel\:\:\$tag_color\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ManufacturersController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/ManufacturersController.php
 
 		-
 			message: '#^PHPDoc tag @param for parameter \$request with type Illuminate\\Http\\Request is not subtype of native type App\\Http\\Requests\\ImageUploadRequest\.$#'
@@ -1879,10 +1993,22 @@ parameters:
 			path: app/Http/Controllers/ReportsController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\SnipeModel\:\:\$default_avatar\.$#'
-			identifier: property.notFound
+			message: '#^Relation ''completedByUser'' is not found in App\\Models\\Maintenance model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
-			path: app/Http/Controllers/Settings/SettingsController.php
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Relation ''maintenanceType'' is not found in App\\Models\\Maintenance model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Relation ''supplier'' is not found in App\\Models\\Maintenance model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/ReportsController.php
 
 		-
 			message: '#^Property App\\Models\\IdeHelperSetting\:\:\$null_company_is_floater \(int\) does not accept string\.$#'
@@ -1921,16 +2047,28 @@ parameters:
 			path: app/Http/Controllers/SuppliersController.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\SnipeModel\:\:getErrors\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/SuppliersController.php
-
-		-
 			message: '#^Property App\\Models\\IdeHelperSupplier\:\:\$url \(string\|null\) does not accept Illuminate\\Database\\Eloquent\\Relations\\Relation\.$#'
 			identifier: assign.propertyType
 			count: 2
 			path: app/Http/Controllers/SuppliersController.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/SyncAdapterController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between 0 and 0 will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/SyncAdapterController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/UnacceptedAcceptancesController.php
 
 		-
 			message: '#^If condition is always true\.$#'
@@ -1953,6 +2091,12 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/Users/BulkUsersController.php
+
+		-
+			message: '#^Relation ''uploads'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Users/BulkUsersController.php
 
@@ -1999,6 +2143,12 @@ parameters:
 			path: app/Http/Controllers/Users/UsersController.php
 
 		-
+			message: '#^Relation ''uploads'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Users/UsersController.php
+
+		-
 			message: '#^Property App\\Models\\IdeHelperActionlog\:\:\$created_at \(Illuminate\\Support\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -2017,6 +2167,12 @@ parameters:
 			path: app/Http/Middleware/LogAuthedUserHeader.php
 
 		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Middleware/RejectMcpOnlyTokensOnRestApi.php
+
+		-
 			message: '#^Using nullsafe property access on non\-nullable type \$this\(App\\Http\\Requests\\CreateMultipleAssetRequest\)\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -2027,6 +2183,11 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: app/Http/Requests/SettingsLdapRequest.php
+
+		-
+			message: '#^Loose comparison using \!\= between \*NEVER\* and '''' will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			path: app/Http/Traits/CheckInOutTrait.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$deleted_at\.$#'
@@ -2125,12 +2286,6 @@ parameters:
 			path: app/Http/Transformers/AssetModelsTransformer.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CustomField\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Transformers/AssetModelsTransformer.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\AccessoryCheckout\:\:\$deleted_at\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2203,12 +2358,6 @@ parameters:
 			path: app/Http/Transformers/AssetsTransformer.php
 
 		-
-			message: '#^Loose comparison using \=\= between null and '''' will always evaluate to true\.$#'
-			identifier: equal.alwaysTrue
-			count: 1
-			path: app/Http/Transformers/AssetsTransformer.php
-
-		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\License\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
@@ -2237,12 +2386,6 @@ parameters:
 			identifier: notEqual.alwaysTrue
 			count: 2
 			path: app/Http/Transformers/ComponentsTransformer.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CustomField\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Transformers/CustomFieldsTransformer.php
 
 		-
 			message: '#^Cannot access property \$display_name on string\.$#'
@@ -2445,7 +2588,7 @@ parameters:
 		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
-			count: 5
+			count: 4
 			path: app/Importer/Importer.php
 
 		-
@@ -2513,6 +2656,12 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: app/Importer/Importer.php
+
+		-
+			message: '#^Cannot access property \$qty on class\-string\|object\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Importer/ItemImporter.php
 
 		-
 			message: '#^Method App\\Importer\\ItemImporter\:\:createOrFetchAssetModel\(\) should return int but empty return statement found\.$#'
@@ -2601,6 +2750,18 @@ parameters:
 		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Importer/ItemImporter.php
+
+		-
+			message: '#^Variable \$asset_modelNumber in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Importer/ItemImporter.php
+
+		-
+			message: '#^Variable \$asset_model_name in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
 			count: 1
 			path: app/Importer/ItemImporter.php
 
@@ -2707,12 +2868,6 @@ parameters:
 			path: app/Livewire/CheckoutTargetPanel.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CustomField\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/CloneFieldset.php
-
-		-
 			message: '#^Access to an undefined property App\\Livewire\\CustomFieldEditor\:\:\$allowedElementKeys\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2791,12 +2946,6 @@ parameters:
 			path: app/Livewire/CustomFieldSetDefaultValuesForModel.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CustomField\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Livewire/FieldsetFieldPicker.php
-
-		-
 			message: '#^Access to an undefined property App\\Livewire\\Importer\:\:\$activeFile\.$#'
 			identifier: property.notFound
 			count: 4
@@ -2813,6 +2962,12 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Livewire/Importer.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<Illuminate\\Foundation\\Auth\\User, Laravel\\Passport\\Client\>\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/OauthClients.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Asset\:\:\$eula\.$#'
@@ -3157,6 +3312,72 @@ parameters:
 			path: app/Mcp/Tools/AdjustItemQuantityTool.php
 
 		-
+			message: '#^Relation ''assets'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ListCompaniesTool.php
+
+		-
+			message: '#^Relation ''licenses'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ListCompaniesTool.php
+
+		-
+			message: '#^Relation ''users'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ListCompaniesTool.php
+
+		-
+			message: '#^Relation ''supplier'' is not found in App\\Models\\Maintenance model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ListMaintenancesTool.php
+
+		-
+			message: '#^Relation ''accessories'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ListManufacturersTool.php
+
+		-
+			message: '#^Relation ''assets'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ListManufacturersTool.php
+
+		-
+			message: '#^Relation ''components'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ListManufacturersTool.php
+
+		-
+			message: '#^Relation ''licenses'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ListManufacturersTool.php
+
+		-
+			message: '#^Relation ''assets'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Mcp/Tools/ShowCompanyTool.php
+
+		-
+			message: '#^Relation ''users'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Mcp/Tools/ShowCompanyTool.php
+
+		-
+			message: '#^Relation ''assets'' is not found in App\\Models\\Manufacturer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Mcp/Tools/ShowManufacturerTool.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Accessory\:\:\$license\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3178,42 +3399,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$order\.$#'
 			identifier: property.notFound
 			count: 4
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\Accessory\) and ''numRemaining'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Accessory\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
 			path: app/Models/Accessory.php
 
 		-
@@ -3247,26 +3432,8 @@ parameters:
 			path: app/Models/Accessory.php
 
 		-
-			message: '#^Property App\\Models\\Accessory\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Property App\\Models\\Accessory\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
-			count: 2
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
 			count: 1
 			path: app/Models/Accessory.php
 
@@ -3279,18 +3446,6 @@ parameters:
 		-
 			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Accessory\)\> and ''App\\\\Models\\\\AssetModel'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Accessory\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Models/Accessory.php
 
@@ -3319,80 +3474,8 @@ parameters:
 			path: app/Models/Accessory.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>default_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Models/Accessory.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/AccessoryCheckout.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/AccessoryCheckout.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/AccessoryCheckout.php
-
-		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\AccessoryCheckout\) and ''assignedTo'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/AccessoryCheckout.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/AccessoryCheckout.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/AccessoryCheckout.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/AccessoryCheckout.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/AccessoryCheckout.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/AccessoryCheckout.php
 
@@ -3400,36 +3483,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company_id\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Models/Actionlog.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Actionlog.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Actionlog.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Actionlog.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Actionlog\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Actionlog.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
 			path: app/Models/Actionlog.php
 
 		-
@@ -3463,44 +3516,14 @@ parameters:
 			path: app/Models/Actionlog.php
 
 		-
-			message: '#^Property App\\Models\\Actionlog\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Actionlog.php
-
-		-
-			message: '#^Property App\\Models\\Actionlog\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Actionlog.php
-
-		-
 			message: '#^Property App\\Models\\IdeHelperActionlog\:\:\$created_at \(Illuminate\\Support\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: app/Models/Actionlog.php
 
 		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Actionlog.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Actionlog.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/Actionlog.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/Actionlog.php
 
@@ -3553,42 +3576,6 @@ parameters:
 			path: app/Models/Asset.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\Asset\) and ''assignedTo'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Asset\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Asset.php
-
-		-
 			message: '#^Method App\\Models\\Asset\:\:checkin_email\(\) should return bool but return statement is missing\.$#'
 			identifier: return.missing
 			count: 1
@@ -3625,32 +3612,8 @@ parameters:
 			path: app/Models/Asset.php
 
 		-
-			message: '#^Offset class\-string\<static\(App\\Models\\Asset\)\> on array\{App\\Models\\Accessory\: ''accessories\.fulfill…'', App\\Models\\Consumable\: ''consumables\.fulfill…'', App\\Models\\Component\: ''components\.fulfill…'', App\\Models\\License\: ''licenses\.fulfill…'', App\\Models\\AssetModel\: ''models\.fulfill…''\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Models/Asset.php
-
-		-
 			message: '#^Property App\\Models\\Asset\:\:\$location_id \(int\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Property App\\Models\\Asset\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Property App\\Models\\Asset\:\:\$searchableRelationAliases \(array\<string, string\>\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Property App\\Models\\Asset\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
 			count: 1
 			path: app/Models/Asset.php
 
@@ -3669,12 +3632,6 @@ parameters:
 		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
-			count: 2
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
 			count: 1
 			path: app/Models/Asset.php
 
@@ -3703,20 +3660,8 @@ parameters:
 			path: app/Models/Asset.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Asset\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Asset.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between non\-falsy\-string and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
 			count: 1
 			path: app/Models/Asset.php
 
@@ -3745,30 +3690,6 @@ parameters:
 			path: app/Models/Asset.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>default_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Asset.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Models/Asset.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\AssetModel\:\:\$license\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3778,36 +3699,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\AssetModel\:\:\$license_id\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\AssetModel\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
 			path: app/Models/AssetModel.php
 
 		-
@@ -3829,42 +3720,6 @@ parameters:
 			path: app/Models/AssetModel.php
 
 		-
-			message: '#^Property App\\Models\\AssetModel\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Property App\\Models\\AssetModel\:\:\$searchableCounts \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Property App\\Models\\AssetModel\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\AssetModel\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -3877,20 +3732,8 @@ parameters:
 			path: app/Models/AssetModel.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>require_acceptance" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/AssetModel.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/AssetModel.php
 
@@ -3901,74 +3744,20 @@ parameters:
 			path: app/Models/Builders/AssetQueryBuilder.php
 
 		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Builders/CheckoutAcceptanceQueryBuilder.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company_id\.$#'
 			identifier: property.notFound
 			count: 2
 			path: app/Models/CalendarEvent.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Category.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Category\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Property App\\Models\\Category\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Property App\\Models\\Category\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Category.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/Category.php
 
@@ -3991,50 +3780,8 @@ parameters:
 			path: app/Models/CheckoutAcceptance.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/CheckoutRequest.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/CheckoutRequest.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/CheckoutRequest.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/CheckoutRequest.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/CheckoutRequest.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/CheckoutRequest.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/CheckoutRequest.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/CheckoutRequest.php
 
@@ -4099,12 +3846,6 @@ parameters:
 			path: app/Models/Checkoutable.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type Illuminate\\Database\\Eloquent\\Model\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Checkoutable.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Company\:\:\$license\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4123,54 +3864,6 @@ parameters:
 			path: app/Models/Company.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Company.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\Company\) and ''assignedTo'' will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\Company\) and ''assigned_to'' will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Call to function method_exists\(\) with ''App\\\\Models\\\\Company'' and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Loose comparison using \=\= between ''App\\\\Models\\\\Company'' and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: equal.alwaysFalse
-			count: 2
-			path: app/Models/Company.php
-
-		-
 			message: '#^Method App\\Models\\Company\:\:isCurrentUserHasAccess\(\) never returns void so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -4180,42 +3873,6 @@ parameters:
 			message: '#^Property \$this\(App\\Models\\Company\)\:\:\$company_id is not readable\.$#'
 			identifier: property.writeOnly
 			count: 7
-			path: app/Models/Company.php
-
-		-
-			message: '#^Property App\\Models\\Company\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Property App\\Models\\Company\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''App\\\\Models\\\\Company'' and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between mixed and \*NEVER\* will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
 			path: app/Models/Company.php
 
 		-
@@ -4231,19 +3888,7 @@ parameters:
 			path: app/Models/Company.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Models/Company.php
-
-		-
-			message: '#^Call to an undefined method TModel of Illuminate\\Database\\Eloquent\\Model\:\:getCompanyableParents\(\)\.$#'
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getCompanyableParents\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Models/CompanyableChildScope.php
@@ -4303,42 +3948,6 @@ parameters:
 			path: app/Models/Component.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Component.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\Component\) and ''numRemaining'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Component\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Component.php
-
-		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
 			count: 1
@@ -4357,26 +3966,8 @@ parameters:
 			path: app/Models/Component.php
 
 		-
-			message: '#^Property App\\Models\\Component\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Property App\\Models\\Component\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Component.php
-
-		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
-			count: 2
-			path: app/Models/Component.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
 			count: 1
 			path: app/Models/Component.php
 
@@ -4389,18 +3980,6 @@ parameters:
 		-
 			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Component\)\> and ''App\\\\Models\\\\AssetModel'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Component\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Models/Component.php
 
@@ -4429,80 +4008,14 @@ parameters:
 			path: app/Models/Component.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>default_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Component.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>require_acceptance" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Models/Component.php
 
 		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Models/Component.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/ComponentAssignment.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/ComponentAssignment.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/ComponentAssignment.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/ComponentAssignment.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/ComponentAssignment.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/ComponentAssignment.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/ComponentAssignment.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/ComponentAssignment.php
 
@@ -4549,42 +4062,6 @@ parameters:
 			path: app/Models/Consumable.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\Consumable\) and ''numRemaining'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Consumable\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
 			message: '#^Loose comparison using \=\= between int and '''' will always evaluate to false\.$#'
 			identifier: equal.alwaysFalse
 			count: 1
@@ -4603,26 +4080,8 @@ parameters:
 			path: app/Models/Consumable.php
 
 		-
-			message: '#^Property App\\Models\\Consumable\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Property App\\Models\\Consumable\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
-			count: 2
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
 			count: 1
 			path: app/Models/Consumable.php
 
@@ -4635,18 +4094,6 @@ parameters:
 		-
 			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Consumable\)\> and ''App\\\\Models\\\\AssetModel'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Consumable\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Models/Consumable.php
 
@@ -4675,32 +4122,8 @@ parameters:
 			path: app/Models/Consumable.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>default_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>require_acceptance" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Consumable.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/Consumable.php
 
@@ -4729,20 +4152,20 @@ parameters:
 			path: app/Models/CustomField.php
 
 		-
-			message: '#^Result of static method Illuminate\\Support\\Facades\\Schema\:\:table\(\) \(void\) is used\.$#'
+			message: '#^Result of static method Illuminate\\Database\\Schema\\Builder\:\:table\(\) \(void\) is used\.$#'
 			identifier: staticMethod.void
 			count: 1
 			path: app/Models/CustomField.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CustomField\:\:\$pivot\.$#'
-			identifier: property.notFound
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
 			count: 1
 			path: app/Models/CustomFieldset.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
+			message: '#^Loose comparison using \=\= between 1 and ''1'' will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
 			count: 1
 			path: app/Models/CustomFieldset.php
 
@@ -4771,66 +4194,6 @@ parameters:
 			path: app/Models/Department.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Department.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Department\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Property App\\Models\\Department\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Property App\\Models\\Department\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Department\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Department.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -4840,18 +4203,6 @@ parameters:
 			message: '#^Using nullsafe method call on non\-nullable type Psr\\Http\\Message\\ResponseInterface\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
-			path: app/Models/Department.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Department.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
 			path: app/Models/Department.php
 
 		-
@@ -4885,68 +4236,8 @@ parameters:
 			path: app/Models/Depreciation.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Depreciation\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Property App\\Models\\Depreciation\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Property App\\Models\\Depreciation\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/Depreciation.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/Depreciation.php
 
@@ -4957,74 +4248,14 @@ parameters:
 			path: app/Models/Group.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Group.php
-
-		-
 			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
 			path: app/Models/Group.php
 
 		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Group.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Group.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Group\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Group.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Group.php
-
-		-
-			message: '#^Property App\\Models\\Group\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Group.php
-
-		-
-			message: '#^Property App\\Models\\Group\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Group.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Group.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Group.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/Group.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/Group.php
 
@@ -5173,22 +4404,16 @@ parameters:
 			path: app/Models/Labels/CustomLabels/CustomTapeLabel.php
 
 		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\Labels\\CustomLabels\\CustomTapeLabel\) and ''getBarcode2DMargin'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
+			message: '#^Binary operation "\+" between float and array\<int, float\>\|float\|null results in an error\.$#'
+			identifier: binaryOp.invalid
 			count: 1
-			path: app/Models/Labels/CustomLabels/CustomTapeLabel.php
+			path: app/Models/Labels/Label.php
 
 		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\Labels\\CustomLabels\\CustomTapeLabel\) and ''getTagPositionMode'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 3
-			path: app/Models/Labels/CustomLabels/CustomTapeLabel.php
-
-		-
-			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
+			message: '#^Binary operation "\+\=" between array\<int, float\>\|float\|null and array\<int, float\>\|float results in an error\.$#'
+			identifier: assignOp.invalid
 			count: 1
-			path: app/Models/Labels/FieldOption.php
+			path: app/Models/Labels/Label.php
 
 		-
 			message: '#^Call to an undefined method App\\Models\\Labels\\Label\:\:get2DBarcodeSize\(\)\.$#'
@@ -5299,12 +4524,6 @@ parameters:
 			path: app/Models/Labels/Label.php
 
 		-
-			message: '#^Result of \|\| is always false\.$#'
-			identifier: booleanOr.alwaysFalse
-			count: 6
-			path: app/Models/Labels/Label.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Asset\:\:\$is_label_preview\.$#'
 			identifier: property.notFound
 			count: 1
@@ -5321,6 +4540,12 @@ parameters:
 			identifier: classConstant.unused
 			count: 1
 			path: app/Models/Labels/Sheets/Avery/_5267.php
+
+		-
+			message: '#^Binary operation "\+" between array\<int, float\>\|float and float\<0\.0, max\> results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Models/Labels/Tapes/Brother/TZe_24mm_D.php
 
 		-
 			message: '#^Property App\\Models\\Labels\\Tapes\\Generic\\Continuous_53mm\:\:\$tapeHeight is never read, only written\.$#'
@@ -5389,42 +4614,6 @@ parameters:
 			path: app/Models/License.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/License.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Call to function method_exists\(\) with \$this\(App\\Models\\License\) and ''numRemaining'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\License\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/License.php
-
-		-
 			message: '#^Method App\\Models\\License\:\:adjustSeatCount\(\) should return Illuminate\\Database\\Eloquent\\Relations\\Relation but returns false\.$#'
 			identifier: return.type
 			count: 1
@@ -5461,42 +4650,6 @@ parameters:
 			path: app/Models/License.php
 
 		-
-			message: '#^Property App\\Models\\License\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Property App\\Models\\License\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\License\)\> and ''App\\\\Models\\\\AssetModel'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\License\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/License.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -5509,44 +4662,8 @@ parameters:
 			path: app/Models/License.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/License.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Models/License.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\:\:withTrashed\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
 			count: 1
 			path: app/Models/LicenseSeat.php
 
@@ -5575,30 +4692,6 @@ parameters:
 			path: app/Models/LicenseSeat.php
 
 		-
-			message: '#^Property App\\Models\\LicenseSeat\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Property App\\Models\\LicenseSeat\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/LicenseSeat.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -5608,18 +4701,6 @@ parameters:
 			message: '#^Using nullsafe method call on non\-nullable type Psr\\Http\\Message\\ResponseInterface\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/LicenseSeat.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
 			path: app/Models/LicenseSeat.php
 
 		-
@@ -5641,66 +4722,6 @@ parameters:
 			path: app/Models/Location.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Location.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Location\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Property App\\Models\\Location\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Property App\\Models\\Location\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Location\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Location.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -5713,20 +4734,8 @@ parameters:
 			path: app/Models/Location.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Location.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Location.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/Location.php
 
@@ -5743,69 +4752,9 @@ parameters:
 			path: app/Models/Maintenance.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Maintenance\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
 			message: '#^Property \$this\(App\\Models\\Maintenance\)\:\:\$company_id is not readable\.$#'
 			identifier: property.writeOnly
 			count: 2
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Property App\\Models\\Maintenance\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Property App\\Models\\Maintenance\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Maintenance\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
 			path: app/Models/Maintenance.php
 
 		-
@@ -5821,124 +4770,10 @@ parameters:
 			path: app/Models/Maintenance.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Models/Maintenance.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/MaintenanceType.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/MaintenanceType.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/MaintenanceType.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\MaintenanceType\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/MaintenanceType.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/MaintenanceType.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/MaintenanceType.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/MaintenanceType.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
 			path: app/Models/MaintenanceType.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Models/MaintenanceType.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Manufacturer\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Property App\\Models\\Manufacturer\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Property App\\Models\\Manufacturer\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Manufacturer.php
 
 		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
@@ -5947,68 +4782,8 @@ parameters:
 			path: app/Models/Manufacturer.php
 
 		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Models/Manufacturer.php
-
-		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/PredefinedKit.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/PredefinedKit.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/PredefinedKit.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/PredefinedKit.php
-
-		-
-			message: '#^Property App\\Models\\PredefinedKit\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/PredefinedKit.php
-
-		-
-			message: '#^Property App\\Models\\PredefinedKit\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/PredefinedKit.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/PredefinedKit.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/PredefinedKit.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/PredefinedKit.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/PredefinedKit.php
 
@@ -6097,74 +4872,26 @@ parameters:
 			path: app/Models/SnipeSCIMConfig.php
 
 		-
+			message: '#^Loose comparison using \=\= between ArieTimmerman\\Laravel\\SCIMServer\\Attribute\\Attribute and null will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 2
+			path: app/Models/SnipeSCIMConfig.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 2
+			path: app/Models/SnipeSCIMConfig.php
+
+		-
 			message: '#^Using nullsafe property access on non\-nullable type ArieTimmerman\\Laravel\\SCIMServer\\Parser\\AttributePath\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Models/SnipeSCIMConfig.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Statuslabel\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Property App\\Models\\Statuslabel\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Property App\\Models\\Statuslabel\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/Statuslabel.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Models/Statuslabel.php
 
@@ -6187,69 +4914,9 @@ parameters:
 			path: app/Models/Supplier.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Supplier\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/Supplier.php
-
-		-
 			message: '#^Property \$this\(App\\Models\\Supplier\)\:\:\$company_id is not readable\.$#'
 			identifier: property.writeOnly
 			count: 2
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Property App\\Models\\Supplier\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Property App\\Models\\Supplier\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\Supplier\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
 			path: app/Models/Supplier.php
 
 		-
@@ -6265,22 +4932,70 @@ parameters:
 			path: app/Models/Supplier.php
 
 		-
+			message: '#^Using nullsafe property access "\?\-\>config" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/SyncAdapterConfig.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Traits/HasOrders.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>default_currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Traits/HasOrders.php
+
+		-
 			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
-			path: app/Models/Supplier.php
+			path: app/Models/Traits/Loggable.php
+
+		-
+			message: '#^Variable \$diffNew in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Models/Traits/Loggable.php
+
+		-
+			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Models/Traits/Searchable.php
+
+		-
+			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/Traits/Searchable.php
+
+		-
+			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/Traits/Searchable.php
+
+		-
+			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
+			identifier: greater.alwaysFalse
+			count: 1
+			path: app/Models/Traits/Searchable.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/Traits/Searchable.php
 
 		-
 			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
 			identifier: empty.variable
 			count: 1
-			path: app/Models/Supplier.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>config" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/SyncAdapterConfig.php
+			path: app/Models/Traits/Searchable.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$accessory_cost\.$#'
@@ -6349,12 +5064,6 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Models/User.php
-
-		-
 			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
@@ -6367,87 +5076,9 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Call to function is_scalar\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\User\)\> and ''filterableFields'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^Property \$this\(App\\Models\\User\)\:\:\$company_id is not readable\.$#'
 			identifier: property.writeOnly
 			count: 7
-			path: app/Models/User.php
-
-		-
-			message: '#^Property App\\Models\\User\:\:\$searchableAttributes \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Property App\\Models\\User\:\:\$searchableRelationAliases \(array\<string, string\>\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Property App\\Models\\User\:\:\$searchableRelationFilterColumns \(array\<string, list\<string\>\>\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Property App\\Models\\User\:\:\$searchableRelations \(array\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Property App\\Models\\User\:\:\$searchableVirtualColumns \(array\<string, list\<string\>\>\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Result of && is always true\.$#'
-			identifier: booleanAnd.alwaysTrue
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between class\-string\<static\(App\\Models\\User\)\> and ''App\\\\Models\\\\LicenseSeat'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between mixed and \*NEVER\* will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
 			path: app/Models/User.php
 
 		-
@@ -6460,18 +5091,6 @@ parameters:
 			message: '#^Using nullsafe method call on non\-nullable type Psr\\Http\\Message\\ResponseInterface\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
-			path: app/Models/User.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>company_id" in isset\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Variable \$filters in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
 			path: app/Models/User.php
 
 		-
@@ -6667,6 +5286,12 @@ parameters:
 			path: app/Notifications/ExpiringLicenseNotification.php
 
 		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Notifications/UnacceptedAssetReminderNotification.php
+
+		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\AssetModel\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -6813,7 +5438,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\SnipeModel\:\:\$item\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 3
 			path: app/Presenters/ActionlogPresenter.php
 
 		-
@@ -6831,7 +5456,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Presenters\\ActionlogPresenter\:\:\$action_type\.$#'
 			identifier: property.notFound
-			count: 26
+			count: 5
 			path: app/Presenters/ActionlogPresenter.php
 
 		-
@@ -7519,6 +6144,12 @@ parameters:
 			path: app/SyncAdapters/MerakiSystemsManager/MerakiClient.php
 
 		-
+			message: '#^Call to function in_array\(\) with arguments ''asset_tag''\|''hostname''\|''ip''\|''last_seen''\|''mac''\|''model''\|''os''\|''os_version''\|''serial'', array\{''hostname'', ''serial'', ''asset_tag'', ''model'', ''mac'', ''ip'', ''os'', ''os_version'', \.\.\.\} and true will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/SyncAdapters/SyncAdapter.php
+
+		-
 			message: '#^Property App\\Models\\IdeHelperAsset\:\:\$byod \(int\|null\) does not accept bool\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -7528,6 +6159,12 @@ parameters:
 			message: '#^Property App\\Models\\IdeHelperAsset\:\:\$purchase_date \(Illuminate\\Support\\Carbon\|null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
+			path: app/SyncAdapters/SyncAdapter.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 2
 			path: app/SyncAdapters/SyncAdapter.php
 
 		-
@@ -7819,7 +6456,7 @@ parameters:
 			path: database/migrations/2017_01_25_063357_fix_utf8_custom_field_column_names.php
 
 		-
-			message: '#^Result of static method Illuminate\\Support\\Facades\\Schema\:\:table\(\) \(void\) is used\.$#'
+			message: '#^Result of static method Illuminate\\Database\\Schema\\Builder\:\:table\(\) \(void\) is used\.$#'
 			identifier: staticMethod.void
 			count: 1
 			path: database/migrations/2017_01_25_063357_fix_utf8_custom_field_column_names.php
@@ -7829,12 +6466,6 @@ parameters:
 			identifier: if.alwaysTrue
 			count: 1
 			path: database/migrations/2017_12_26_170856_re_normalize_last_audit.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Schema\\IndexDefinition\:\:unique\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: database/migrations/2018_03_29_070121_add_drop_unique_requests.php
 
 		-
 			message: '#^Method Illuminate\\Database\\Schema\\Blueprint\:\:text\(\) invoked with 2 parameters, 1 required\.$#'
@@ -7861,18 +6492,6 @@ parameters:
 			path: database/migrations/2023_07_13_052204_denormalized_eol_and_add_column_for_explicit_date_to_assets.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Schema\\ColumnDefinition\:\:before\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: database/migrations/2024_09_17_204302_change_user_id_to_created_by.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Console\\Command\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: database/seeders/ActionlogSeeder.php
-
-		-
 			message: '#^Access to an undefined property Database\\Seeders\\AssetSeeder\:\:\$adminuser\.$#'
 			identifier: property.notFound
 			count: 2
@@ -7883,24 +6502,6 @@ parameters:
 			identifier: property.unused
 			count: 1
 			path: database/seeders/AssetSeeder.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Console\\Command\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: database/seeders/AssetSeeder.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Console\\Command\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: database/seeders/DatabaseSeeder.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Console\\Command\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: database/seeders/ImportSeeder.php
 
 		-
 			message: '#^Property App\\Models\\IdeHelperSetting\:\:\$is_ad \(int\) does not accept false\.$#'
@@ -7931,9 +6532,3 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: database/seeders/SettingsSeeder.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Console\\Command\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: database/seeders/UserSeeder.php

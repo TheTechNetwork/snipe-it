@@ -1,3 +1,5 @@
 * text=auto
 public/js/** binary
 public/css/** binary
+resources/fonts/pdf/**/*.json binary
+resources/fonts/pdf/**/*.z binary

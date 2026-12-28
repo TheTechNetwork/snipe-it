@@ -90,7 +90,7 @@ echo "- run migrations to get your schema up to date \n";
 echo "- clear out old cache settings\e[39m\n\n";
 
 // Fetching most current upgrade requirements from github. Read more here: https://github.com/grokability/snipe-it/pull/14127
-$remote_requirements_file = "https://raw.githubusercontent.com/grokability/snipe-it/$branch/.upgrade_requirements.json";
+$remote_requirements_file = "https://raw.githubusercontent.com/TheTechNetwork/snipe-it/$branch/.upgrade_requirements.json";
 $upgrade_requirements_raw = url_get_contents($remote_requirements_file);
 $upgrade_requirements = json_decode($upgrade_requirements_raw, true);
 if (! $upgrade_requirements) {

@@ -64,7 +64,7 @@ Route::group(
 
         Route::get('{asset}/audit', [AssetsController::class, 'audit'])
             ->name('asset.audit.create')
-            ->breadcrumbs(fn (Trail $trail, Asset $asset) => $trail->parent('hardware.show', $asset)
+            ->breadcrumbs(fn (Trail $trail, Asset $asset) => $trail->parent('hardware.show', asset: $asset)
                 ->push(trans('general.audit'))
             );
 
@@ -101,7 +101,7 @@ Route::group(
 
         Route::get('{asset}/checkout', [AssetCheckoutController::class, 'create'])
             ->name('hardware.checkout.create')
-            ->breadcrumbs(fn (Trail $trail, Asset $asset) => $trail->parent('hardware.show', $asset)
+            ->breadcrumbs(fn (Trail $trail, Asset $asset) => $trail->parent('hardware.show', asset: $asset)
                 ->push(trans('admin/hardware/general.checkout'), route('hardware.index'))
             );
 
@@ -112,7 +112,7 @@ Route::group(
         Route::get('{asset}/checkin/{backto?}',
             [AssetCheckinController::class, 'create']
         )->name('hardware.checkin.create')->withTrashed()
-            ->breadcrumbs(fn (Trail $trail, Asset $asset) => $trail->parent('hardware.show', $asset)
+            ->breadcrumbs(fn (Trail $trail, Asset $asset) => $trail->parent('hardware.show', asset: $asset)
                 ->push(trans('admin/hardware/general.checkin'), route('hardware.index'))
             );
 
@@ -242,7 +242,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('maintenances/{maintenance}/edit', [MaintenancesController::class, 'edit'])
         ->name('maintenances.edit')
-        ->breadcrumbs(fn (Trail $trail, Maintenance $maintenance) => $trail->parent('maintenances.show', $maintenance)
+        ->breadcrumbs(fn (Trail $trail, Maintenance $maintenance) => $trail->parent('maintenances.show', maintenance: $maintenance)
             ->push(trans('admin/maintenances/general.edit'))
         );
 

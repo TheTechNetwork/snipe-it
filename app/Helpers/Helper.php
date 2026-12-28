@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Intervention\Image\ImageManagerStatic as Image;
+use Intervention\Image\ImageManager;
 
 class Helper
 {
@@ -1723,10 +1723,10 @@ class Helper
         $path = public_path($save_path.$file_name);
 
         try {
-            Image::make($image)->resize(500, 500, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($path);
+            app(ImageManager::class)
+                ->decodeBase64($image)
+                ->scaleDown(500, 500)
+                ->save($path, quality: 90);
         } catch (\Exception $e) {
             return false;
         }

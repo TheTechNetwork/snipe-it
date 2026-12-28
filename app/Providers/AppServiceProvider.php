@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\ImageManager;
 use Laravel\Passport\Passport;
 use Rollbar\Laravel\RollbarServiceProvider;
 
@@ -117,6 +120,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        // TCPDF 7 ships no fonts, so we do. It also only reads images from folders it has been told about.
+        defined('K_PATH_FONTS') || define('K_PATH_FONTS', resource_path('fonts/pdf').'/');
+        defined('K_ALLOWED_PATHS') || define('K_ALLOWED_PATHS', [public_path('uploads')]);
+
         if ($this->app->environment('local')) {
             $this->app->register(\Laravel\Telescope\TelescopeServiceProvider::class);
             $this->app->register(TelescopeServiceProvider::class);
@@ -140,6 +147,14 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->scoped(\App\Services\CustomFieldsetCache::class);
+
+        // Uploads are resized first and rotated afterwards, and animated
+        // images are reduced to one frame, so both automatic steps are off.
+        $this->app->bind(ImageManager::class, fn () => ImageManager::usingDriver(
+            config('image.driver') === 'imagick' ? ImagickDriver::class : GdDriver::class,
+            autoOrientation: false,
+            decodeAnimation: false,
+        ));
     }
 
     /**

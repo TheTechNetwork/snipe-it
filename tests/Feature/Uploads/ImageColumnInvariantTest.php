@@ -5,6 +5,7 @@ namespace Tests\Feature\Uploads;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\ImageUploadService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ImageColumnInvariantTest extends TestCase
@@ -35,9 +36,7 @@ class ImageColumnInvariantTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider imageColumnProvider
-     */
+    #[DataProvider('imageColumnProvider')]
     public function test_direct_assignment_of_path_traversal_is_rejected(string $modelClass, string $column): void
     {
         $model = $modelClass::factory()->create();
@@ -47,9 +46,7 @@ class ImageColumnInvariantTest extends TestCase
         $model->{$column} = '../../etc/passwd';
     }
 
-    /**
-     * @dataProvider imageColumnProvider
-     */
+    #[DataProvider('imageColumnProvider')]
     public function test_service_created_filename_passes_the_invariant(string $modelClass, string $column): void
     {
         $model = $modelClass::factory()->create();
@@ -65,9 +62,7 @@ class ImageColumnInvariantTest extends TestCase
         $this->assertTrue($model->save());
     }
 
-    /**
-     * @dataProvider imageColumnProvider
-     */
+    #[DataProvider('imageColumnProvider')]
     public function test_null_reset_passes_the_invariant(string $modelClass, string $column): void
     {
         $model = $modelClass::factory()->create();
@@ -117,9 +112,8 @@ class ImageColumnInvariantTest extends TestCase
      * Layer 1 verification: direct `$model->image = $x` raises at the
      * setter level, before save() is even called. The exception site
      * is close to the caller that did the wrong thing.
-     *
-     * @dataProvider imageColumnProvider
      */
+    #[DataProvider('imageColumnProvider')]
     public function test_direct_setter_assignment_of_html_payload_throws_immediately(string $modelClass, string $column): void
     {
         $model = $modelClass::factory()->create();
@@ -134,9 +128,8 @@ class ImageColumnInvariantTest extends TestCase
     /**
      * Layer 1 verification: `Model::create([...])` with an HTML image
      * value is caught at the setter inside create's fill() call.
-     *
-     * @dataProvider imageColumnProvider
      */
+    #[DataProvider('imageColumnProvider')]
     public function test_static_create_with_unsafe_image_is_rejected(string $modelClass, string $column): void
     {
         $this->expectException(\RuntimeException::class);
@@ -154,9 +147,8 @@ class ImageColumnInvariantTest extends TestCase
      * Query Builder's raw-SQL path and skips model events. The custom
      * builders now carry `GuardsImageColumn`, which intercepts the
      * update array before dispatching.
-     *
-     * @dataProvider imageColumnProvider
      */
+    #[DataProvider('imageColumnProvider')]
     public function test_bulk_query_builder_update_of_unsafe_image_is_rejected(string $modelClass, string $column): void
     {
         $model = $modelClass::factory()->create();
@@ -171,9 +163,8 @@ class ImageColumnInvariantTest extends TestCase
      * Layer 2 positive regression: a bulk update that does not touch
      * an image column passes through untouched. The guard is scoped
      * to image keys only.
-     *
-     * @dataProvider imageColumnProvider
      */
+    #[DataProvider('imageColumnProvider')]
     public function test_bulk_query_builder_update_without_image_key_passes(string $modelClass): void
     {
         $model = $modelClass::factory()->create();
@@ -186,9 +177,8 @@ class ImageColumnInvariantTest extends TestCase
     /**
      * Layer 2 positive regression: a bulk update that writes a
      * service-created image value passes.
-     *
-     * @dataProvider imageColumnProvider
      */
+    #[DataProvider('imageColumnProvider')]
     public function test_bulk_query_builder_update_with_service_created_image_passes(string $modelClass, string $column): void
     {
         $model = $modelClass::factory()->create();

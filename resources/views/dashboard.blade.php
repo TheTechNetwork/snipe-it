@@ -82,8 +82,7 @@
                     // group's date to today's local Y-M-D so the
                     // "Today" / "Tomorrow" swap survives a browser
                     // timezone that's east/west of UTC. Anything beyond
-                    // tomorrow falls back to FC's own locale-aware
-                    // default via arg.text.
+                    // tomorrow shows the weekday in the site language.
                     var upcomingDayFormat = function (arg) {
                         var d = arg.date;
                         var localYmd = d.year + '-' + String(d.month + 1).padStart(2, '0') + '-' + String(d.day).padStart(2, '0');
@@ -93,7 +92,7 @@
                         var tomorrowYmd = tomorrow.getFullYear() + '-' + String(tomorrow.getMonth() + 1).padStart(2, '0') + '-' + String(tomorrow.getDate()).padStart(2, '0');
                         if (localYmd === todayYmd) return '{{ trans('general.calendar_today') }}';
                         if (localYmd === tomorrowYmd) return '{{ trans('general.calendar_tomorrow') }}';
-                        return arg.text;
+                        return new Intl.DateTimeFormat('{{ str_replace('_', '-', app()->getLocale()) }}', {weekday: 'long'}).format(new Date(d.year, d.month, d.day));
                     };
 
                     window.snipeitCalendar.init('dashboard-today-calendar', {
@@ -116,7 +115,7 @@
                         // the viewer can see the actual calendar day
                         // even when the left label is relative.
                         listDayFormat: upcomingDayFormat,
-                        listDaySideFormat: {
+                        listDayAltFormat: {
                             month: 'long',
                             day: 'numeric',
                             year: 'numeric',
@@ -159,13 +158,11 @@
     function isDark() {
         return document.documentElement.getAttribute('data-theme') === 'dark';
     }
-    Chart.defaults.global.defaultFontColor = isDark() ? '#cccccc' : '#666666';
+    Chart.defaults.color = isDark() ? '#cccccc' : '#666666';
 
     // ---------------------------
     // - ASSET STATUS CHART -
     // ---------------------------
-      var pieChartCanvas = $("#statusPieChart").get(0).getContext("2d");
-      var pieChart = new Chart(pieChartCanvas);
       var ctx = document.getElementById("statusPieChart");
       var pieOptions = {
               // `responsive` + `maintainAspectRatio` are top-level
@@ -178,21 +175,27 @@
               // wrapper the dashboard puts it in.
               responsive: true,
               maintainAspectRatio: false,
-              legend: {
-                  position: 'top',
-              },
-              tooltips: {
-                callbacks: {
-                    label: function(tooltipItem, data) {
-                        counts = data.datasets[0].data;
-                        total = 0;
-                        for(var i in counts) {
-                            total += counts[i];
-                        }
-                        prefix = data.labels[tooltipItem.index] || '';
-                        return prefix+" "+Math.round(counts[tooltipItem.index]/total*100)+"%";
-                    }
-                }
+              plugins: {
+                  legend: {
+                      position: 'top',
+                  },
+                  tooltip: {
+                      callbacks: {
+                          // The label already names the slice.
+                          title: function () {
+                              return '';
+                          },
+                          label: function (context) {
+                              var counts = context.dataset.data;
+                              var total = 0;
+                              for (var i in counts) {
+                                  total += counts[i];
+                              }
+                              var prefix = context.label || '';
+                              return prefix + " " + Math.round(counts[context.dataIndex] / total * 100) + "%";
+                          }
+                      }
+                  }
               }
           };
 
@@ -215,11 +218,5 @@
               // window.location.reload(true);
           },
       });
-        var last = document.getElementById('statusPieChart').clientWidth;
-        addEventListener('resize', function() {
-        var current = document.getElementById('statusPieChart').clientWidth;
-        if (current != last) location.reload();
-        last = current;
-    });
 </script>
 @endpush

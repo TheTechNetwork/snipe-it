@@ -16,7 +16,7 @@ use Illuminate\Http\Response;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
-use Intervention\Image\Exception\NotSupportedException;
+use Intervention\Image\Exceptions\NotSupportedException;
 use JsonException;
 use Laravel\Passport\Exceptions\OAuthServerException as PassportOAuthServerException;
 use League\OAuth2\Server\Exception\OAuthServerException;

@@ -169,7 +169,7 @@ Route::group(['prefix' => 'users', 'middleware' => ['auth']], function () {
         [Users\UserItemTransferController::class, 'show'],
     )->name('users.transfer.show')
         ->breadcrumbs(fn (Trail $trail, $user) => $trail
-            ->parent('users.show', $user)
+            ->parent('users.show', user: $user)
             ->push(trans('admin/users/general.transfer.title'), route('users.transfer.show', $user)));
 
     Route::post(

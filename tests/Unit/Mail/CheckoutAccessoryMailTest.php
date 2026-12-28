@@ -24,7 +24,7 @@ test('shows location of checkout target', function (Model $target, string $expec
             'target' => User::factory()
                 ->forLocation(['name' => 'Tatooine'])
                 ->create(),
-            'expected_location_name' => 'Tatooine',
+            'expectedLocationName' => 'Tatooine',
         ],
     ],
 
@@ -33,7 +33,7 @@ test('shows location of checkout target', function (Model $target, string $expec
             'target' => Asset::factory()
                 ->forLocation(['name' => 'Hoth'])
                 ->create(),
-            'expected_location_name' => 'Hoth',
+            'expectedLocationName' => 'Hoth',
         ],
     ],
 
@@ -43,7 +43,7 @@ test('shows location of checkout target', function (Model $target, string $expec
 
             return [
                 'target' => Location::factory()->create(['name' => 'Echo Base', 'manager_id' => $leia->id]),
-                'expected_location_name' => 'Echo Base',
+                'expectedLocationName' => 'Echo Base',
             ];
         },
     ],

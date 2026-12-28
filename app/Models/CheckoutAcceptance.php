@@ -66,7 +66,7 @@ class CheckoutAcceptance extends Model
      */
     public function isAccessibleToCurrentUser(): bool
     {
-        if (!Company::isFullMultipleCompanySupportEnabled()) {
+        if (! Company::isFullMultipleCompanySupportEnabled()) {
             return true;
         }
 
@@ -264,7 +264,7 @@ class CheckoutAcceptance extends Model
             return $query;
         }
 
-        $like = '%' . $term . '%';
+        $like = '%'.$term.'%';
 
         return $query->where(function (Builder $outer) use ($like) {
             $outer->whereHas('assignedTo', function (Builder $user) use ($like) {
@@ -286,8 +286,8 @@ class CheckoutAcceptance extends Model
                         // parent license's, so walk the relation.
                         $w->whereHas('license', function (Builder $l) use ($like) {
                             $l->where('name', 'LIKE', $like)
-                                ->orWhereHas('category', fn(Builder $c) => $c->where('name', 'LIKE', $like))
-                                ->orWhereHas('company', fn(Builder $co) => $co->where('name', 'LIKE', $like));
+                                ->orWhereHas('category', fn (Builder $c) => $c->where('name', 'LIKE', $like))
+                                ->orWhereHas('company', fn (Builder $co) => $co->where('name', 'LIKE', $like));
                         });
 
                         return;
@@ -303,20 +303,47 @@ class CheckoutAcceptance extends Model
                         $w->orWhere('asset_tag', 'LIKE', $like)
                             ->orWhereHas('model', function (Builder $mm) use ($like) {
                                 $mm->where('name', 'LIKE', $like)
-                                    ->orWhereHas('category', fn(Builder $c) => $c->where('name', 'LIKE', $like));
+                                    ->orWhereHas('category', fn (Builder $c) => $c->where('name', 'LIKE', $like));
                             })
-                            ->orWhereHas('company', fn(Builder $co) => $co->where('name', 'LIKE', $like));
+                            ->orWhereHas('company', fn (Builder $co) => $co->where('name', 'LIKE', $like));
 
                         return;
                     }
 
                     // Accessory / Component / Consumable all have direct
                     // `category` and `company` relations on the row.
-                    $w->orWhereHas('category', fn(Builder $c) => $c->where('name', 'LIKE', $like))
-                        ->orWhereHas('company', fn(Builder $co) => $co->where('name', 'LIKE', $like));
+                    $w->orWhereHas('category', fn (Builder $c) => $c->where('name', 'LIKE', $like))
+                        ->orWhereHas('company', fn (Builder $co) => $co->where('name', 'LIKE', $like));
                 });
             });
         });
+    }
+
+    /**
+     * Build the <img> tag for a base64-encoded image in the acceptance PDF.
+     *
+     * TCPDF shrinks an image without a width and height to the size of one
+     * letter, so work them out here: one image pixel is one point (4/3 of a
+     * CSS pixel), and nothing is wider than the 190mm between the margins.
+     */
+    private function pdfImageTag(string $base64Image): string
+    {
+        $contents = (string) base64_decode($base64Image);
+        [$width, $height] = @getimagesizefromstring($contents) ?: [0, 0];
+
+        if (! $width && ($svg = @simplexml_load_string($contents, options: LIBXML_NONET))) {
+            $viewBox = preg_split('/[\s,]+/', trim((string) $svg['viewBox']));
+            $width = is_numeric(rtrim((string) $svg['width'], 'px')) ? (float) $svg['width'] : (float) ($viewBox[2] ?? 0);
+            $height = is_numeric(rtrim((string) $svg['height'], 'px')) ? (float) $svg['height'] : (float) ($viewBox[3] ?? 0);
+        }
+
+        if (! $width || ! $height) {
+            $width = $height = 100;
+        }
+
+        $scale = min(4 / 3, 718 / $width);
+
+        return sprintf('<img src="@%s" width="%d" height="%d">', $base64Image, round($width * $scale), round($height * $scale));
     }
 
     public function generateAcceptancePdf($data, $pdf_filename)
@@ -347,17 +374,17 @@ class CheckoutAcceptance extends Model
             // clipPath references in exports from Figma / Sketch /
             // Illustrator.
             try {
-                $pdf->writeHTML('<img src="@' . $data['logo'] . '">', true, 0, true, 0, '');
+                $pdf->writeHTML($this->pdfImageTag($data['logo']), true, 0, true, 0, '');
                 $renderedLogo = true;
             } catch (\Throwable $e) {
-                \Log::warning('Failed to render acceptance-PDF logo, falling back to site name: ' . $e->getMessage());
+                \Log::warning('Failed to render acceptance-PDF logo, falling back to site name: '.$e->getMessage());
             }
         }
-        if (!$renderedLogo) {
+        if (! $renderedLogo) {
             $pdf->writeHTML('<h3>'.e($data['site_name']).'</h3><br /><br />', true, 0, true, 0, 'C');
         }
 
-        $pdf->Ln();
+        $pdf->Ln(4);
 
         // Check for CJK in the translation string for date. (This is a good proxy for the rest of the document)
         Helper::hasRtl(trans('general.date')) ? $pdf->setRTL(true) : $pdf->setRTL(false);
@@ -394,14 +421,14 @@ class CheckoutAcceptance extends Model
         if (($data['qty'] != null) && ($data['qty'] > 1)) {
             $pdf->writeHTML(trans('general.qty').': '.e($data['qty']), true, 0, true, 0, '');
         }
-        $pdf->Ln();
+        $pdf->Ln(4);
         $pdf->writeHTML('<hr>', true, 0, true, 0, '');
         $pdf->writeHTML(trans('general.assignee').': '.e($data['assigned_to']).($data['employee_num'] ? ' ('.e($data['employee_num']).')' : ''), true, 0, true, 0, '');
         if ($data['email'] != null) {
             $pdf->writeHTML(trans('general.email').': '.e($data['email']), true, 0, true, 0, '');
         }
 
-        $pdf->Ln();
+        $pdf->Ln(4);
         $pdf->writeHTML('<hr>', true, 0, true, 0, '');
 
         // $data['eula'] arrives here as pre-rendered, sanitized HTML
@@ -427,16 +454,16 @@ class CheckoutAcceptance extends Model
         Helper::hasRtl($data['eula']) ? $pdf->setRTL(true) : $pdf->setRTL(false);
         Helper::isCjk($data['eula']) ? $pdf->SetFont('cid0cs', '', 9) : $pdf->SetFont('dejavusans', '', 8, '', true);
         $pdf->writeHTML($data['eula'], true, 0, true, 0, '');
-        $pdf->Ln();
-        $pdf->Ln();
+        $pdf->Ln(4);
+        $pdf->Ln(4);
         $pdf->setRTL(false);
-        $pdf->Ln();
+        $pdf->Ln(4);
 
         if ($data['signature'] != null) {
-            $pdf->writeHTML('<img src="@'.$data['signature'].'">', true, 0, true, 0, '');
+            $pdf->writeHTML($this->pdfImageTag($data['signature']), true, 0, true, 0, '');
             $pdf->writeHTML('<hr>', true, 0, true, 0, '');
             $pdf->writeHTML(e($data['assigned_to']), true, 0, true, 0, 'C');
-            $pdf->Ln();
+            $pdf->Ln(4);
         }
 
         Helper::hasRtl(trans('general.notes')) ? $pdf->setRTL(true) : $pdf->setRTL(false);
@@ -445,7 +472,7 @@ class CheckoutAcceptance extends Model
         if ($data['note'] != null) {
             Helper::isCjk(trans('general.notes')) ? $pdf->SetFont('cid0cs', '', 9) : $pdf->SetFont('dejavusans', '', 8, '', true);
             $pdf->writeHTML(trans('general.notes').': '.e($data['note']), true, 0, true, 0, '');
-            $pdf->Ln();
+            $pdf->Ln(4);
         }
 
         $pdf->writeHTML(trans('general.assigned_date').': '.e($data['check_out_date']), true, 0, true, 0, '');

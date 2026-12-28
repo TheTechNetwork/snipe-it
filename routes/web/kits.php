@@ -81,7 +81,7 @@ Route::group([
 
     Route::get('checkout', [Kits\CheckoutKitController::class, 'showCheckout'])
         ->name('kits.checkout.show')
-        ->breadcrumbs(fn (Trail $trail, PredefinedKit $kit) => $trail->parent('kits.show', $kit)
+        ->breadcrumbs(fn (Trail $trail, PredefinedKit $kit) => $trail->parent('kits.show', kit: $kit)
             ->push(trans('general.checkout'), route('kits.checkout.show', $kit)));
 
     Route::post('checkout', [Kits\CheckoutKitController::class, 'store'])

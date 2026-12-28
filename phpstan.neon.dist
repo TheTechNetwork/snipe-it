@@ -30,12 +30,11 @@ parameters:
     # methods.
     level: 4
 
-    # Snipe-IT supports PHP 8.2 through 8.5. Setting phpVersion to the
-    # MINIMUM supported version makes PHPStan flag any 8.3+ syntax
-    # (typed class constants, json_validate, property hooks, etc.)
-    # that would break on an 8.2 deployment. The analyzer itself runs
+    # This copy of Snipe-IT runs on PHP 8.5. Setting phpVersion to the
+    # MINIMUM supported version makes PHPStan flag any 8.6+ syntax
+    # that would break on an 8.5 deployment. The analyzer itself runs
     # under whatever version CI provides; only the target check moves.
-    phpVersion: 80200
+    phpVersion: 80500
 
     # Larastan's facade / interface class-map resolution varies slightly
     # between fresh CI installs and long-lived local vendor trees, so a

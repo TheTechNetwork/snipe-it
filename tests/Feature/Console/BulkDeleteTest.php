@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -602,9 +603,8 @@ class BulkDeleteTest extends TestCase
      * directory for that item type. Legacy rows reach this sink
      * because the model-side ValidatesImageColumn trait only governs
      * new writes.
-     *
-     * @dataProvider imageTraversalItemProvider
      */
+    #[DataProvider('imageTraversalItemProvider')]
     public function test_item_delete_cannot_escape_item_prefix(string $type, string $prefix, string $itemFactoryCall, string $table): void
     {
         Storage::fake('public');
@@ -646,9 +646,8 @@ class BulkDeleteTest extends TestCase
      * and resolves the `..`, which composes a cross-directory key.
      * `ImageUploadService::safeFilename` normalizes separators before
      * `basename()` so both shapes collapse to the leaf name.
-     *
-     * @dataProvider imageTraversalItemProvider
      */
+    #[DataProvider('imageTraversalItemProvider')]
     public function test_item_delete_cannot_escape_item_prefix_via_backslash(string $type, string $prefix, string $itemFactoryCall, string $table): void
     {
         Storage::fake('public');

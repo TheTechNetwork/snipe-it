@@ -146,11 +146,11 @@ class BreadcrumbsServiceProvider extends ServiceProvider
         // Parent through .show so the Archived/Deleted segment that
         // show injects carries forward to Edit without duplicating
         // the state-detection logic here.
-        Breadcrumbs::for('accessories.edit', fn (Trail $trail, Accessory $accessory) => $trail->parent('accessories.show', $accessory)
+        Breadcrumbs::for('accessories.edit', fn (Trail $trail, Accessory $accessory) => $trail->parent('accessories.show', accessory: $accessory)
             ->push(trans('general.update'))
         );
 
-        Breadcrumbs::for('accessories.checkout.show', fn (Trail $trail, Accessory $accessory) => $trail->parent('accessories.show', $accessory)
+        Breadcrumbs::for('accessories.checkout.show', fn (Trail $trail, Accessory $accessory) => $trail->parent('accessories.show', accessory: $accessory)
             ->push(trans('general.checkout'))
         );
 
@@ -164,7 +164,7 @@ class BreadcrumbsServiceProvider extends ServiceProvider
             $trail->push(trans('general.checkin'));
         });
 
-        Breadcrumbs::for('clone/accessories', fn (Trail $trail, Accessory $accessory) => $trail->parent('accessories.show', $accessory)
+        Breadcrumbs::for('clone/accessories', fn (Trail $trail, Accessory $accessory) => $trail->parent('accessories.show', accessory: $accessory)
             ->push(trans('general.clone'))
         );
 
@@ -245,7 +245,7 @@ class BreadcrumbsServiceProvider extends ServiceProvider
             $trail->push($component->name, route('components.show', $component));
         });
 
-        Breadcrumbs::for('components.edit', fn (Trail $trail, Component $component) => $trail->parent('components.show', $component)
+        Breadcrumbs::for('components.edit', fn (Trail $trail, Component $component) => $trail->parent('components.show', component: $component)
             ->push(trans('general.update'))
         );
 
@@ -263,8 +263,8 @@ class BreadcrumbsServiceProvider extends ServiceProvider
             $trail->push(trans('general.checkout'));
         });
 
-        Breadcrumbs::for('components.checkin.show', function (Trail $trail, int $componentAssetId) {
-            $componentAsset = DB::table('components_assets')->find($componentAssetId);
+        Breadcrumbs::for('components.checkin.show', function (Trail $trail, int $componentID) {
+            $componentAsset = DB::table('components_assets')->find($componentID);
             $component = $componentAsset ? Component::find($componentAsset->component_id) : null;
             $trail->parent('components.index');
             if ($component) {
@@ -308,7 +308,7 @@ class BreadcrumbsServiceProvider extends ServiceProvider
             $trail->push($consumable->name, route('consumables.show', $consumable));
         });
 
-        Breadcrumbs::for('consumables.edit', fn (Trail $trail, Consumable $consumable) => $trail->parent('consumables.show', $consumable)
+        Breadcrumbs::for('consumables.edit', fn (Trail $trail, Consumable $consumable) => $trail->parent('consumables.show', consumable: $consumable)
             ->push(trans('general.update'))
         );
 
@@ -321,7 +321,7 @@ class BreadcrumbsServiceProvider extends ServiceProvider
             $trail->push(trans('general.checkout'));
         });
 
-        Breadcrumbs::for('consumables.clone.create', fn (Trail $trail, Consumable $consumable) => $trail->parent('consumables.show', $consumable)
+        Breadcrumbs::for('consumables.clone.create', fn (Trail $trail, Consumable $consumable) => $trail->parent('consumables.show', consumable: $consumable)
             ->push(trans('general.clone'))
         );
 
@@ -458,7 +458,7 @@ class BreadcrumbsServiceProvider extends ServiceProvider
             $trail->push($license->name, route('licenses.show', $license));
         });
 
-        Breadcrumbs::for('licenses.edit', fn (Trail $trail, License $license) => $trail->parent('licenses.show', $license)
+        Breadcrumbs::for('licenses.edit', fn (Trail $trail, License $license) => $trail->parent('licenses.show', license: $license)
             ->push(trans('general.update'))
         );
 

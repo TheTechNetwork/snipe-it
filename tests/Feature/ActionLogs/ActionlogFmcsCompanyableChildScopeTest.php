@@ -10,6 +10,7 @@ use App\Models\LicenseSeat;
 use App\Models\Location;
 use App\Models\Maintenance;
 use App\Models\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -74,9 +75,7 @@ class ActionlogFmcsCompanyableChildScopeTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider fmcsModes
-     */
+    #[DataProvider('fmcsModes')]
     public function test_null_company_maintenance_log_is_hidden_from_other_tenant(callable $mode): void
     {
         $mode($this);
@@ -103,9 +102,7 @@ class ActionlogFmcsCompanyableChildScopeTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider fmcsModes
-     */
+    #[DataProvider('fmcsModes')]
     public function test_maintenance_log_visible_to_owning_tenant(callable $mode): void
     {
         $mode($this);
@@ -144,9 +141,7 @@ class ActionlogFmcsCompanyableChildScopeTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider fmcsModes
-     */
+    #[DataProvider('fmcsModes')]
     public function test_null_company_license_seat_log_is_hidden_from_other_tenant(callable $mode): void
     {
         $mode($this);
@@ -175,9 +170,7 @@ class ActionlogFmcsCompanyableChildScopeTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider fmcsModes
-     */
+    #[DataProvider('fmcsModes')]
     public function test_null_company_company_log_is_hidden_from_other_tenant(callable $mode): void
     {
         $mode($this);
@@ -201,9 +194,7 @@ class ActionlogFmcsCompanyableChildScopeTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider fmcsModes
-     */
+    #[DataProvider('fmcsModes')]
     public function test_company_log_visible_to_members_of_that_company(callable $mode): void
     {
         $mode($this);

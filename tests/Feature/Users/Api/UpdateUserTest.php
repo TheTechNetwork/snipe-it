@@ -84,7 +84,7 @@ class UpdateUserTest extends TestCase
 
         // assert against resized hash
         $this->assertEquals(
-            'db2e13ba04318c99058ca429d67777322f48566b',
+            'dfd9605d034a3152f392bf10131f2125b1ff4616',
             sha1(Storage::disk('public')->get(app('users_upload_path').$user->avatar))
         );
 
@@ -167,7 +167,7 @@ class UpdateUserTest extends TestCase
 
         // assert against resized hash
         $this->assertEquals(
-            'db2e13ba04318c99058ca429d67777322f48566b',
+            'dfd9605d034a3152f392bf10131f2125b1ff4616',
             sha1(Storage::disk('public')->get(app('users_upload_path').$user->avatar))
         );
 

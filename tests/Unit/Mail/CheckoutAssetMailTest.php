@@ -27,9 +27,9 @@ test('subject line and opening', function (Asset $asset, ?CheckoutAcceptance $ac
             return [
                 'asset' => $asset,
                 'acceptance' => CheckoutAcceptance::factory()->for($asset, 'checkoutable')->create(),
-                'first_time_sending' => true,
-                'expected_subject' => trans('mail.Asset_Checkout_Notification', ['tag' => $asset->asset_tag]),
-                'expected_opening' => 'A new item has been checked out under your name that requires acceptance, details are below.',
+                'firstTimeSending' => true,
+                'expectedSubject' => trans('mail.Asset_Checkout_Notification', ['tag' => $asset->asset_tag]),
+                'expectedOpening' => 'A new item has been checked out under your name that requires acceptance, details are below.',
             ];
         },
     ],
@@ -41,9 +41,9 @@ test('subject line and opening', function (Asset $asset, ?CheckoutAcceptance $ac
             return [
                 'asset' => $asset,
                 'acceptance' => null,
-                'first_time_sending' => true,
-                'expected_subject' => trans('mail.Asset_Checkout_Notification', ['tag' => $asset->asset_tag]),
-                'expected_opening' => 'A new item has been checked out under your name, details are below.',
+                'firstTimeSending' => true,
+                'expectedSubject' => trans('mail.Asset_Checkout_Notification', ['tag' => $asset->asset_tag]),
+                'expectedOpening' => 'A new item has been checked out under your name, details are below.',
             ];
         },
     ],
@@ -53,9 +53,9 @@ test('subject line and opening', function (Asset $asset, ?CheckoutAcceptance $ac
             return [
                 'asset' => Asset::factory()->requiresAcceptance()->create(),
                 'acceptance' => CheckoutAcceptance::factory()->create(),
-                'first_time_sending' => false,
-                'expected_subject' => 'Reminder: You have Unaccepted Items',
-                'expected_opening' => 'An item was recently checked out under your name that requires acceptance, details are below.',
+                'firstTimeSending' => false,
+                'expectedSubject' => 'Reminder: You have Unaccepted Items',
+                'expectedOpening' => 'An item was recently checked out under your name that requires acceptance, details are below.',
             ];
         },
     ],
@@ -73,7 +73,7 @@ test('shows location of checkout target', function (Model $target, string $expec
             'target' => User::factory()
                 ->forLocation(['name' => 'Tatooine'])
                 ->create(),
-            'expected_location_name' => 'Tatooine',
+            'expectedLocationName' => 'Tatooine',
         ],
     ],
 
@@ -82,14 +82,14 @@ test('shows location of checkout target', function (Model $target, string $expec
             'target' => Asset::factory()
                 ->forLocation(['name' => 'Hoth'])
                 ->create(),
-            'expected_location_name' => 'Hoth',
+            'expectedLocationName' => 'Hoth',
         ],
     ],
 
     'Location' => [
         fn () => [
             'target' => Location::factory()->create(['name' => 'Echo Base']),
-            'expected_location_name' => 'Echo Base',
+            'expectedLocationName' => 'Echo Base',
         ],
     ],
 ]);

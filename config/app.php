@@ -65,7 +65,6 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationServiceProvider;
 use Illuminate\View\ViewServiceProvider;
-use Intervention\Image\ImageServiceProvider;
 use Laravel\Passport\PassportServiceProvider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\SocialiteServiceProvider;
@@ -443,7 +442,7 @@ return [
     |
     */
 
-    'min_php' => '8.2.0',
+    'min_php' => '8.5.0',
 
     /*
     |--------------------------------------------------------------------------
@@ -489,7 +488,6 @@ return [
          * Package Service Providers...
          */
 
-        ImageServiceProvider::class,
         BackupServiceProvider::class,
         ServiceProvider::class,
         PassportServiceProvider::class,
@@ -563,7 +561,6 @@ return [
         'Validator' => Validator::class,
         'View' => View::class,
         'Google2FA' => Facade::class,
-        'Image' => ImageServiceProvider::class,
         'Carbon' => Carbon\Carbon::class,
         'Helper' => Helper::class,
         'StorageHelper' => StorageHelper::class,
