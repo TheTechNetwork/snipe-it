@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
-use Intervention\Image\Exception\NotReadableException;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Encoders\AutoEncoder;
+use Intervention\Image\Exceptions\ImageDecoderException;
+use Intervention\Image\ImageManager;
 
 /**
  * Centralized image / avatar / logo upload track. The only
@@ -232,14 +233,11 @@ class ImageUploadService
         }
 
         try {
-            $upload = Image::make($file->getRealPath())
-                ->setFileInfoFromPath($file->getRealPath())
-                ->resize(null, $w, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                })
-                ->orientate();
-        } catch (NotReadableException $e) {
+            $upload = app(ImageManager::class)
+                ->decodePath($file->getRealPath())
+                ->scaleDown(height: $w)
+                ->orient();
+        } catch (ImageDecoderException $e) {
             Log::debug($e);
             $validator = Validator::make([], []);
             $validator->errors()->add($form_fieldname, trans('general.unaccepted_image_type', ['mimetype' => $file->getClientMimeType()]));
@@ -247,6 +245,6 @@ class ImageUploadService
             throw new ValidationException($validator);
         }
 
-        return (bool) Storage::disk('public')->put($targetKey, (string) $upload->encode());
+        return (bool) Storage::disk('public')->put($targetKey, (string) $upload->encode(new AutoEncoder(quality: 90)));
     }
 }

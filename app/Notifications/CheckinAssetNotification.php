@@ -7,6 +7,7 @@ use App\Models\Asset;
 use App\Models\Company;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\Concerns\BuildsTeamsCards;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
@@ -20,26 +21,23 @@ use NotificationChannels\GoogleChat\GoogleChatMessage;
 use NotificationChannels\GoogleChat\Section;
 use NotificationChannels\GoogleChat\Widgets\KeyValue;
 use NotificationChannels\MicrosoftTeams\MicrosoftTeamsChannel;
-use NotificationChannels\MicrosoftTeams\MicrosoftTeamsMessage;
 
 class CheckinAssetNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use BuildsTeamsCards, Queueable;
 
     public $expected_checkin = '';
 
     /**
      * Create a new notification instance.
-     *
      */
     public function __construct(
         public Asset $item,
         public $target,
         public User $admin,
-        public                 $note,
+        public $note,
         public Company|Setting $webhookSource,
-    )
-    {
+    ) {
         if ($this->item->expected_checkin) {
             $this->expected_checkin = Helper::getFormattedDateObject($this->item->expected_checkin, 'date',
                 false);
@@ -111,17 +109,18 @@ class CheckinAssetNotification extends Notification implements ShouldQueue
         $item = $this->item;
         $note = $this->note;
 
-        if (!Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
-            return MicrosoftTeamsMessage::create()
-                ->to($this->webhookSource->webhook_endpoint)
-                ->type('success')
-                ->title(trans('mail.Asset_Checkin_Notification', ['tag' => '']))
-                ->addStartGroupToSection('activityText')
-                ->fact(htmlspecialchars_decode($item->display_name), '', 'activityText')
-                ->fact(trans('mail.checked_into'), $item->location?->name ?: '')
-                ->fact(trans('general.administrator'), (string) ($admin?->display_name ?? ''))
-                ->fact(trans('admin/hardware/form.status'), (string) ($item->status?->name ?? ''))
-                ->fact(trans('mail.notes'), $note ?: '');
+        if (! Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
+            return self::teamsCard(
+                $this->webhookSource->webhook_endpoint,
+                trans('mail.Asset_Checkin_Notification', ['tag' => '']),
+                [
+                    trans('mail.checked_into') => $item->location?->name ?: '',
+                    trans('general.administrator') => (string) ($admin?->display_name ?? ''),
+                    trans('admin/hardware/form.status') => (string) ($item->status?->name ?? ''),
+                    trans('mail.notes') => $note ?: '',
+                ],
+                htmlspecialchars_decode($item->display_name),
+            );
         }
 
         $message = trans('mail.Asset_Checkin_Notification', ['tag' => '']);

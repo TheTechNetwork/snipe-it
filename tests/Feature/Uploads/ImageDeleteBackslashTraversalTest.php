@@ -5,6 +5,7 @@ namespace Tests\Feature\Uploads;
 use App\Services\ImageUploadService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -63,9 +64,7 @@ class ImageDeleteBackslashTraversalTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider forceDeletedModelProvider
-     */
+    #[DataProvider('forceDeletedModelProvider')]
     public function test_force_delete_hook_cannot_escape_type_prefix_via_backslash(string $modelClass, string $prefix, string $table): void
     {
         Storage::fake('public');

@@ -3,11 +3,13 @@
 namespace App\Models\Labels;
 
 use App\Helpers\Helper;
+use Com\Tecnick\Barcode\Barcode;
+use Com\Tecnick\Barcode\Exception as BarcodeException;
+use Com\Tecnick\Pdf\Page\Format as PageFormat;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use TCPDF;
-use TCPDF_STATIC;
 use TypeError;
 
 /**
@@ -431,7 +433,7 @@ abstract class Label
             return;
         }
         try {
-            $pdf->write1DBarcode($value, $type, $x, $y, $width, $height, null, ['stretch' => true]);
+            $this->drawBarcode($pdf, $value, $type, $x, $y, $width, $height, stretch: true);
         } catch (\Exception|TypeError $e) {
             Log::debug('The 1D barcode '.$value.' is not compliant with the barcode type '.$type);
         }
@@ -453,7 +455,47 @@ abstract class Label
         if (empty($value)) {
             return;
         }
-        $pdf->write2DBarcode($value, $type, $x, $y, $width, $height, null, ['stretch' => true]);
+        try {
+            $this->drawBarcode($pdf, $value, $type, $x, $y, $width, $height, stretch: false);
+        } catch (BarcodeException $e) {
+            Log::debug('The 2D barcode '.$value.' is not compliant with the barcode type '.$type);
+        }
+    }
+
+    /**
+     * Draw a barcode bar by bar.
+     *
+     * TCPDF's own barcode methods round the size to whole units, which is off
+     * by up to half a millimeter on metric labels and turns the barcodes on
+     * labels measured in inches into a solid block.
+     *
+     * @param  bool  $stretch  Fill the container, or keep the modules square and center them
+     */
+    private function drawBarcode(TCPDF $pdf, $value, $type, $x, $y, $width, $height, bool $stretch): void
+    {
+        $barcode = (new Barcode)->getBarcodeObj($type, (string) $value);
+        ['ncols' => $columns, 'nrows' => $rows] = $barcode->getArray();
+
+        $moduleWidth = $width / $columns;
+        $moduleHeight = $height / $rows;
+
+        if (! $stretch) {
+            $moduleWidth = $moduleHeight = min($moduleWidth, $moduleHeight);
+            $x += ($width - $columns * $moduleWidth) / 2;
+            $y += ($height - $rows * $moduleHeight) / 2;
+        }
+
+        foreach ($barcode->getBarsArrayXYWH() as [$barX, $barY, $barWidth, $barHeight]) {
+            $pdf->Rect(
+                $x + $barX * $moduleWidth,
+                $y + $barY * $moduleHeight,
+                $barWidth * $moduleWidth,
+                $barHeight * $moduleHeight,
+                'F',
+                [],
+                [0, 0, 0]
+            );
+        }
     }
 
     /**
@@ -650,7 +692,7 @@ abstract class Label
      */
     public static function fromFormat($format, $orientation = 'L', $unit = 'mm', $round = false)
     {
-        $size = collect(TCPDF_STATIC::getPageSizeFromFormat(strtoupper($format)))
+        $size = collect(PageFormat::FORMAT[strtoupper($format)] ?? PageFormat::FORMAT['A4'])
             ->sort()
             ->map(
                 function ($value) use ($unit) {

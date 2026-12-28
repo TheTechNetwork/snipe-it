@@ -17,7 +17,7 @@ dataset('full multiple company support', [
 
             return [
                 'actor' => $luke,
-                'company_attempting_to_associate' => $jedi,
+                'company' => $jedi,
                 'assertions' => function ($model) use ($jedi) {
                     // Luke submits his own company (Jedi) — it is in his pivot so it is honoured.
                     expect($model->company_id)->toEqual($jedi->id);
@@ -39,7 +39,7 @@ dataset('full multiple company support', [
 
             return [
                 'actor' => $userInNoCompany,
-                'company_attempting_to_associate' => Company::factory()->create(),
+                'company' => Company::factory()->create(),
                 'assertions' => function ($model) {
                     expect($model->company_id)->toBeNull();
                 },
@@ -54,7 +54,7 @@ dataset('full multiple company support', [
 
             return [
                 'actor' => $superUser,
-                'company_attempting_to_associate' => $company,
+                'company' => $company,
                 'assertions' => function ($model) use ($company) {
                     expect($model->company_id)->toEqual($company->id);
                 },

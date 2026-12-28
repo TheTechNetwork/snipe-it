@@ -6,6 +6,7 @@ use App\Models\Accessory;
 use App\Models\Company;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\Concerns\BuildsTeamsCards;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
@@ -18,11 +19,10 @@ use NotificationChannels\GoogleChat\GoogleChatMessage;
 use NotificationChannels\GoogleChat\Section;
 use NotificationChannels\GoogleChat\Widgets\KeyValue;
 use NotificationChannels\MicrosoftTeams\MicrosoftTeamsChannel;
-use NotificationChannels\MicrosoftTeams\MicrosoftTeamsMessage;
 
 class CheckinAccessoryNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use BuildsTeamsCards, Queueable;
 
     /**
      * Create a new notification instance.
@@ -33,7 +33,7 @@ class CheckinAccessoryNotification extends Notification implements ShouldQueue
         public Accessory $item,
         public $target,
         public User $admin,
-        public                 $note,
+        public $note,
         public Company|Setting $webhookSource,
     ) {}
 
@@ -100,18 +100,18 @@ class CheckinAccessoryNotification extends Notification implements ShouldQueue
         $admin = $this->admin;
         $item = $this->item;
         $note = $this->note;
-        if (!Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
-            return MicrosoftTeamsMessage::create()
-                ->to($this->webhookSource->webhook_endpoint)
-                ->type('success')
-                ->addStartGroupToSection('activityTitle')
-                ->title(trans('Accessory_Checkin_Notification'))
-                ->addStartGroupToSection('activityText')
-                ->fact(htmlspecialchars_decode($item->display_name), '', 'activityTitle')
-                ->fact(trans('mail.checked_into'), $item->location?->name ?: '')
-                ->fact(trans('mail.Accessory_Checkin_Notification').' by ', (string) ($admin?->display_name ?? ''))
-                ->fact(trans('admin/consumables/general.remaining'), (string) $item->numRemaining())
-                ->fact(trans('mail.notes'), $note ?: '');
+        if (! Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
+            return self::teamsCard(
+                $this->webhookSource->webhook_endpoint,
+                trans('mail.Accessory_Checkin_Notification'),
+                [
+                    trans('mail.checked_into') => $item->location?->name ?: '',
+                    trans('mail.Accessory_Checkin_Notification').' by ' => (string) ($admin?->display_name ?? ''),
+                    trans('admin/consumables/general.remaining') => (string) $item->numRemaining(),
+                    trans('mail.notes') => $note ?: '',
+                ],
+                htmlspecialchars_decode($item->display_name),
+            );
         }
 
         $message = trans('mail.Accessory_Checkin_Notification');

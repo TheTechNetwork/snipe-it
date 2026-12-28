@@ -208,13 +208,13 @@ Route::group(['middleware' => 'auth'], function () {
 
     Route::get('maintenance-types/{maintenance_type}', [MaintenanceTypesController::class, 'show'])
         ->name('maintenance-types.show')
-        ->breadcrumbs(fn (Trail $trail, MaintenanceType $maintenanceType) => $trail->parent('maintenance-types.index')
-            ->push($maintenanceType->name, route('maintenance-types.show', $maintenanceType))
+        ->breadcrumbs(fn (Trail $trail, MaintenanceType $maintenance_type) => $trail->parent('maintenance-types.index')
+            ->push($maintenance_type->name, route('maintenance-types.show', $maintenance_type))
         );
 
     Route::get('maintenance-types/{maintenance_type}/edit', [MaintenanceTypesController::class, 'edit'])
         ->name('maintenance-types.edit')
-        ->breadcrumbs(fn (Trail $trail, MaintenanceType $maintenanceType) => $trail->parent('maintenance-types.show', $maintenanceType)
+        ->breadcrumbs(fn (Trail $trail, MaintenanceType $maintenance_type) => $trail->parent('maintenance-types.show', maintenance_type: $maintenance_type)
             ->push(trans('admin/maintenance_types/general.update'))
         );
 

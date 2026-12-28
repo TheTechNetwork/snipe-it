@@ -7,6 +7,7 @@ use App\Models\License;
 use App\Models\LicenseSeat;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\Concerns\BuildsTeamsCards;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
@@ -19,15 +20,17 @@ use NotificationChannels\GoogleChat\GoogleChatMessage;
 use NotificationChannels\GoogleChat\Section;
 use NotificationChannels\GoogleChat\Widgets\KeyValue;
 use NotificationChannels\MicrosoftTeams\MicrosoftTeamsChannel;
-use NotificationChannels\MicrosoftTeams\MicrosoftTeamsMessage;
 
 class CheckinLicenseSeatNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use BuildsTeamsCards, Queueable;
 
     public $target;
+
     public License $item;
+
     public User $admin;
+
     public $note;
 
     /**
@@ -115,18 +118,18 @@ class CheckinLicenseSeatNotification extends Notification implements ShouldQueue
         $admin = $this->admin;
         $item = $this->item;
         $note = $this->note;
-        if (!Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
-            return MicrosoftTeamsMessage::create()
-                ->to($this->webhookSource->webhook_endpoint)
-                ->type('success')
-                ->addStartGroupToSection('activityTitle')
-                ->title(trans('mail.License_Checkin_Notification'))
-                ->addStartGroupToSection('activityText')
-                ->fact(htmlspecialchars_decode($item->display_name), '', 'header')
-                ->fact(trans('mail.License_Checkin_Notification').' by ', $admin?->display_name ?: 'CLI tool')
-                ->fact(trans('mail.checkedin_from'), (string) ($target?->display_name ?? ''))
-                ->fact(trans('admin/consumables/general.remaining'), (string) $item->availCount()->count())
-                ->fact(trans('mail.notes'), $note ?: '');
+        if (! Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
+            return self::teamsCard(
+                $this->webhookSource->webhook_endpoint,
+                trans('mail.License_Checkin_Notification'),
+                [
+                    trans('mail.License_Checkin_Notification').' by ' => $admin?->display_name ?: 'CLI tool',
+                    trans('mail.checkedin_from') => (string) ($target?->display_name ?? ''),
+                    trans('admin/consumables/general.remaining') => (string) $item->availCount()->count(),
+                    trans('mail.notes') => $note ?: '',
+                ],
+                htmlspecialchars_decode($item->display_name),
+            );
         }
 
         $message = trans('mail.License_Checkin_Notification');

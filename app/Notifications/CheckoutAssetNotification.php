@@ -7,6 +7,7 @@ use App\Models\Asset;
 use App\Models\Company;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\Concerns\BuildsTeamsCards;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
@@ -20,11 +21,10 @@ use NotificationChannels\GoogleChat\GoogleChatMessage;
 use NotificationChannels\GoogleChat\Section;
 use NotificationChannels\GoogleChat\Widgets\KeyValue;
 use NotificationChannels\MicrosoftTeams\MicrosoftTeamsChannel;
-use NotificationChannels\MicrosoftTeams\MicrosoftTeamsMessage;
 
 class CheckoutAssetNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use BuildsTeamsCards, Queueable;
 
     public $last_checkout = '';
 
@@ -133,15 +133,16 @@ class CheckoutAssetNotification extends Notification implements ShouldQueue
         $adminName = $admin ? (string) $admin->display_name : '';
 
         if (! Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
-            return MicrosoftTeamsMessage::create()
-                ->to($this->webhookSource->webhook_endpoint)
-                ->type('success')
-                ->title(trans('mail.Asset_Checkout_Notification', ['tag' => '']))
-                ->addStartGroupToSection('activityText')
-                ->fact(trans('mail.assigned_to'), $targetName)
-                ->fact(htmlspecialchars_decode($item->display_name), '', 'activityText')
-                ->fact(trans('general.administrator'), $adminName)
-                ->fact(trans('mail.notes'), $note ?: '');
+            return self::teamsCard(
+                $this->webhookSource->webhook_endpoint,
+                trans('mail.Asset_Checkout_Notification', ['tag' => '']),
+                [
+                    trans('mail.assigned_to') => $targetName,
+                    trans('general.administrator') => $adminName,
+                    trans('mail.notes') => $note ?: '',
+                ],
+                htmlspecialchars_decode($item->display_name),
+            );
         }
 
         $message = trans('mail.Asset_Checkout_Notification', ['tag' => '']);

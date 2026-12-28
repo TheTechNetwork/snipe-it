@@ -360,11 +360,12 @@ function isDark() {
 }
 
 function applyChartTheme() {
-    Chart.defaults.global.defaultFontColor = isDark() ? '#cccccc' : '#666666';
+    Chart.defaults.color = isDark() ? '#cccccc' : '#666666';
 }
 
 // Fill canvas with the box-body background so lines are visible in dark mode.
-Chart.pluginService.register({
+Chart.register({
+    id: 'boxBackground',
     beforeDraw: function (chart) {
         var el = chart.canvas.parentElement;
         while (el && !(el.classList && el.classList.contains('box-body'))) {
@@ -372,10 +373,10 @@ Chart.pluginService.register({
         }
         var bg = el ? window.getComputedStyle(el).backgroundColor : null;
         if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return;
-        var ctx = chart.chart.ctx;
+        var ctx = chart.ctx;
         ctx.save();
         ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, chart.chart.width, chart.chart.height);
+        ctx.fillRect(0, 0, chart.width, chart.height);
         ctx.restore();
     },
 });
@@ -387,21 +388,23 @@ function getLineOptions() {
     return {
         responsive: true,
         maintainAspectRatio: false,
-        legend: {
-            position: 'bottom',
-            labels: {
-                boxWidth: 12,
-                fontColor: fontColor,
-                // Hide the previous-period (dashed) series from the legend —
-                // they're visible on the chart but would double the legend entries.
-                filter: function (item, data) {
-                    return !data.datasets[item.datasetIndex].isPrev;
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    boxWidth: 12,
+                    color: fontColor,
+                    // Hide the previous-period (dashed) series from the legend —
+                    // they're visible on the chart but would double the legend entries.
+                    filter: function (item, data) {
+                        return !data.datasets[item.datasetIndex].isPrev;
+                    },
                 },
             },
         },
         scales: {
-            xAxes: [{ gridLines: { display: false }, ticks: { maxTicksLimit: 10, fontColor: fontColor } }],
-            yAxes: [{ gridLines: { color: gridColor }, ticks: { beginAtZero: true, suggestedMin: 0, precision: 0, fontColor: fontColor } }]
+            x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 10, color: fontColor } },
+            y: { grid: { color: gridColor }, border: { color: gridColor }, beginAtZero: true, ticks: { precision: 0, color: fontColor } }
         }
     };
 }

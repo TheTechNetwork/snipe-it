@@ -7,6 +7,7 @@ use App\Models\License;
 use App\Models\LicenseSeat;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\Concerns\BuildsTeamsCards;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
@@ -19,11 +20,10 @@ use NotificationChannels\GoogleChat\GoogleChatMessage;
 use NotificationChannels\GoogleChat\Section;
 use NotificationChannels\GoogleChat\Widgets\KeyValue;
 use NotificationChannels\MicrosoftTeams\MicrosoftTeamsChannel;
-use NotificationChannels\MicrosoftTeams\MicrosoftTeamsMessage;
 
 class CheckoutLicenseSeatNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use BuildsTeamsCards, Queueable;
 
     public License $item;
 
@@ -32,8 +32,6 @@ class CheckoutLicenseSeatNotification extends Notification implements ShouldQueu
     public $note;
 
     public $target;
-
-
 
     /**
      * Create a new notification instance.
@@ -113,18 +111,18 @@ class CheckoutLicenseSeatNotification extends Notification implements ShouldQueu
         $item = $this->item;
         $note = $this->note;
 
-        if (!Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
-            return MicrosoftTeamsMessage::create()
-                ->to($this->webhookSource->webhook_endpoint)
-                ->type('success')
-                ->addStartGroupToSection('activityTitle')
-                ->title(trans('mail.License_Checkout_Notification'))
-                ->addStartGroupToSection('activityText')
-                ->fact(htmlspecialchars_decode($item->display_name), '', 'activityTitle')
-                ->fact(trans('mail.License_Checkout_Notification').' by ', (string) ($admin?->display_name ?? ''))
-                ->fact(trans('mail.assigned_to'), (string) ($target?->display_name ?? ''))
-                ->fact(trans('admin/consumables/general.remaining'), (string) $item->availCount()->count())
-                ->fact(trans('mail.notes'), $note ?: '');
+        if (! Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
+            return self::teamsCard(
+                $this->webhookSource->webhook_endpoint,
+                trans('mail.License_Checkout_Notification'),
+                [
+                    trans('mail.License_Checkout_Notification').' by ' => (string) ($admin?->display_name ?? ''),
+                    trans('mail.assigned_to') => (string) ($target?->display_name ?? ''),
+                    trans('admin/consumables/general.remaining') => (string) $item->availCount()->count(),
+                    trans('mail.notes') => $note ?: '',
+                ],
+                htmlspecialchars_decode($item->display_name),
+            );
         }
 
         $message = trans('mail.License_Checkout_Notification');

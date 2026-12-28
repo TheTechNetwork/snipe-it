@@ -1,7 +1,7 @@
 /**
  * Snipe-IT calendar init.
  *
- * Thin wrapper around FullCalendar v6 that per-entity calendar pages
+ * Thin wrapper around FullCalendar v7 that per-entity calendar pages
  * call via a single global (window.snipeitCalendar.init). The reason
  * for the wrapper is that we expect several calendar views over time
  * (maintenances is the first, but expected asset checkins, upcoming
@@ -27,11 +27,12 @@
  * and always return the full set.
  */
 
-import { Calendar } from '@fullcalendar/core';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import listPlugin from '@fullcalendar/list';
-import timeGridPlugin from '@fullcalendar/timegrid';
+import { Calendar } from 'fullcalendar';
+import dayGridPlugin from 'fullcalendar/daygrid';
+import interactionPlugin from 'fullcalendar/interaction';
+import listPlugin from 'fullcalendar/list';
+import classicThemePlugin from 'fullcalendar/themes/classic';
+import timeGridPlugin from 'fullcalendar/timegrid';
 
 /**
  * Fetch events from our own /api/v1/... endpoints with the session
@@ -96,7 +97,15 @@ function fetchEventsFromSnipeApi(url, state) {
                 // banner when the server-side cap is hit. Tolerates the
                 // bare-array shape too so any legacy caller keeps
                 // working.
-                const events = Array.isArray(data) ? data : (data.events || []);
+                const rows = Array.isArray(data) ? data : (data.events || []);
+                // The API sends color: null when the source has none.
+                // FullCalendar would use that literally and draw the
+                // event without a background, so leave the key out and
+                // let the default event color apply.
+                const events = rows.map(function (row) {
+                    const { color, ...event } = row;
+                    return color ? { ...event, color: color } : event;
+                });
                 if (state && typeof state.onFetchMeta === 'function') {
                     state.onFetchMeta({
                         truncated: !!(data && data.truncated),
@@ -125,7 +134,7 @@ function fetchEventsFromSnipeApi(url, state) {
  *     everything". Matches the unified calendar's "show maintenance
  *     / audits / checkins / etc." checkbox-cluster UI.
  *
- * Also flips a `.fc-button-active` class on the just-clicked button
+ * Also flips an `.active` class on the just-clicked button
  * so users see which filter(s) are currently applied.
  */
 function buildFilterButtons(filterButtons, state, getCalendar, opts) {
@@ -157,10 +166,8 @@ function buildFilterButtons(filterButtons, state, getCalendar, opts) {
         // .btn-theme is Snipe-IT's own themed-color button chrome
         // (defined in overrides.less); .snipeit-calendar-filter-button
         // is our own hook that layers the checkmark + selected-state
-        // ring on top. FullCalendar's .fc-button styles are scoped
-        // inside `.fc` and don't apply to buttons rendered outside the
-        // calendar element, which is why the earlier fc-button chrome
-        // fell back to OS defaults.
+        // ring on top. FullCalendar only styles the buttons it renders
+        // itself, inside its own toolbar.
         buttonEl.className = 'btn btn-theme btn-sm snipeit-calendar-filter-button';
         buttonEl.textContent = btn.text;
         buttonEl.setAttribute('aria-pressed', 'false');
@@ -199,31 +206,41 @@ function buildFilterButtons(filterButtons, state, getCalendar, opts) {
 }
 
 /**
- * Convert a PHP date() format string (what Snipe-IT stores in
- * settings.date_display_format and user overrides thereof) into a
- * FullCalendar / Cmdlet-style format string. Only handles the tokens
- * Snipe-IT actually uses in its shipped date-format options; unknown
- * tokens pass through as literal characters, which is safe because
- * the Cmdlet parser treats them as verbatim text.
+ * Build a FullCalendar date-formatting function from a PHP date()
+ * format string (what Snipe-IT stores in settings.date_display_format
+ * and user overrides thereof). Only handles the day / month / year
+ * tokens Snipe-IT uses in its shipped date-format options; anything
+ * else is kept as a literal character.
  *
- * Used to feed dayPopoverFormat + potentially other locale-aware
- * FullCalendar format slots so the calendar's date labels read the
- * same way dates read in the rest of the app.
+ * FullCalendar only understands format *strings* when one of its
+ * Moment / Luxon connector plugins is loaded, so hand it a function.
+ *
+ * Used for popoverFormat so the calendar's date labels read the same
+ * way dates read in the rest of the app.
  */
-function phpDateFormatToFullCalendar(phpFormat) {
-    if (!phpFormat) return '';
-    const map = {
-        'Y': 'yyyy', 'y': 'yy',
-        'F': 'MMMM', 'M': 'MMM', 'm': 'MM', 'n': 'M',
-        'l': 'dddd', 'D': 'ddd', 'd': 'dd', 'j': 'd',
-        'H': 'HH', 'G': 'H', 'h': 'hh', 'g': 'h',
-        'i': 'mm', 's': 'ss', 'a': 'a', 'A': 'A',
+function phpDateFormatToFormatter(phpFormat, locale) {
+    return function (arg) {
+        const date = new Date(arg.date.year, arg.date.month, arg.date.day);
+        const intl = function (options) {
+            return new Intl.DateTimeFormat(locale || undefined, options).format(date);
+        };
+        const pad = function (number) { return String(number).padStart(2, '0'); };
+        const tokens = {
+            'Y': function () { return String(date.getFullYear()); },
+            'y': function () { return pad(date.getFullYear() % 100); },
+            'F': function () { return intl({ month: 'long' }); },
+            'M': function () { return intl({ month: 'short' }); },
+            'm': function () { return pad(date.getMonth() + 1); },
+            'n': function () { return String(date.getMonth() + 1); },
+            'l': function () { return intl({ weekday: 'long' }); },
+            'D': function () { return intl({ weekday: 'short' }); },
+            'd': function () { return pad(date.getDate()); },
+            'j': function () { return String(date.getDate()); },
+        };
+        return Array.from(phpFormat).map(function (character) {
+            return Object.prototype.hasOwnProperty.call(tokens, character) ? tokens[character]() : character;
+        }).join('');
     };
-    let out = '';
-    for (const c of phpFormat) {
-        out += Object.prototype.hasOwnProperty.call(map, c) ? map[c] : c;
-    }
-    return out;
 }
 
 /**
@@ -292,6 +309,19 @@ function serializeFilterForUrl(filter) {
     }
     return null;
 }
+
+// List rows: narrow time column and wrapping titles, so the dashboard
+// widget stays readable (see overrides.less).
+const VIEW_OPTIONS = {
+    // The default week title only names the month(s).
+    timeGridWeek: {
+        titleFormat: { year: 'numeric', month: 'short', day: 'numeric' },
+    },
+    list: {
+        listItemEventTimeClass: 'snipeit-calendar-list-time',
+        listItemEventTitleClass: 'snipeit-calendar-list-title',
+    },
+};
 
 function init(elementId, config) {
     const el = document.getElementById(elementId);
@@ -365,7 +395,7 @@ function init(elementId, config) {
     // recognize as an unknown option and warns to the console. These
     // are all consumed above or below (state.filter, state.limit,
     // state.onFetchMeta, the buildFilterButtons branch, the
-    // phpDateFormat -> dayPopoverFormat translation, our wrapped
+    // phpDateFormat -> popoverFormat translation, our wrapped
     // eventsSource overriding config.events). `fcConfig` carries just
     // the FC-recognized overrides the caller wants to apply.
     const {
@@ -390,6 +420,12 @@ function init(elementId, config) {
                 right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
             },
             height: 'auto',
+            // Our own hooks for the --fc-classic-* color overrides in
+            // overrides.less. scopeClass also lands on the "+N more"
+            // popover, which renders outside the calendar element.
+            scopeClass: 'snipeit-calendar',
+            dayHeaderClass: 'snipeit-calendar-day-header',
+            listDayHeaderClass: 'snipeit-calendar-day-header',
             // firstDay follows the site-wide week_start (0=Sun, 1=Mon,
             // etc.) that layouts/default.blade.php already publishes
             // via window.snipeit.settings.first_day_of_week. Falls back
@@ -432,6 +468,8 @@ function init(elementId, config) {
         // Allow per-page overrides for any of the above.
         fcConfig,
     );
+    // Per-page views are added to ours instead of replacing them.
+    options.views = Object.assign({}, VIEW_OPTIONS, fcConfig.views);
 
     // plugins + events are always set by us - callers can't drop the
     // plugins without breaking the calendar, and the wrapped events
@@ -442,18 +480,19 @@ function init(elementId, config) {
     // list: agenda-style list view used by dashboard/today widgets
     //   and as a text-first alternative for a11y users.
     // interaction: click / drag / select handlers - always required.
-    options.plugins = [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin];
+    // classicTheme: FullCalendar's stock look; its stylesheets are part
+    //   of all.css (see webpack.mix.js).
+    options.plugins = [classicThemePlugin, dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin];
     options.events = eventsSource;
 
-    // dayPopoverFormat controls the header of the "+N more" popover
-    // for days that carry too many events to fit inline. When the
-    // caller passes a phpDateFormat (from the site's setting or the
-    // per-user override), convert to FullCalendar's token style so
-    // the popover date reads the same as dates elsewhere in Snipe-IT.
-    // Left as-is if the caller doesn't provide one - FullCalendar's
-    // locale-aware default takes over.
-    if (config.phpDateFormat && !options.dayPopoverFormat) {
-        options.dayPopoverFormat = phpDateFormatToFullCalendar(config.phpDateFormat);
+    // popoverFormat controls the header of the "+N more" popover for
+    // days that carry too many events to fit inline. When the caller
+    // passes a phpDateFormat (from the site's setting or the per-user
+    // override), format it the same way as dates elsewhere in
+    // Snipe-IT. FullCalendar's locale-aware default takes over if the
+    // caller doesn't provide one.
+    if (config.phpDateFormat && !options.popoverFormat) {
+        options.popoverFormat = phpDateFormatToFormatter(config.phpDateFormat, options.locale);
     }
 
     calendarInstance = new Calendar(el, options);

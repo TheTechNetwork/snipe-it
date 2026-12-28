@@ -1,49 +1,48 @@
-FROM alpine:3.24
+FROM alpine:3.25
 # Apache + PHP
 RUN  apk add --no-cache \
-        php84 \
-        php84-common \
-        php84-apache2 \
-        php84-curl \
-        php84-ldap \
-        php84-mysqli \
-        php84-gd \
-        php84-xml \
-        php84-mbstring \
-        php84-zip \
-        php84-ctype \
-        php84-tokenizer \
-        php84-pdo_mysql \
-        php84-openssl \
-        php84-opcache \
-        php84-bcmath \
-        php84-phar \
-        php84-iconv \
-        php84-fileinfo \
-        php84-simplexml \
-        php84-session \
-        php84-dom \
-        php84-xmlwriter \
-        php84-xmlreader \
-        php84-sodium \
-        php84-redis \
-        php84-pecl-memcached \
-        php84-exif \
+        php85 \
+        php85-common \
+        php85-apache2 \
+        php85-curl \
+        php85-ldap \
+        php85-mysqli \
+        php85-gd \
+        php85-xml \
+        php85-mbstring \
+        php85-zip \
+        php85-ctype \
+        php85-tokenizer \
+        php85-pdo_mysql \
+        php85-openssl \
+        php85-bcmath \
+        php85-phar \
+        php85-iconv \
+        php85-fileinfo \
+        php85-simplexml \
+        php85-session \
+        php85-dom \
+        php85-xmlwriter \
+        php85-xmlreader \
+        php85-sodium \
+        php85-pecl-redis \
+        php85-pecl-memcached \
+        php85-exif \
         curl \
         wget \
         vim \
         git \
         mariadb-client \
         tini \
-    && ln -sf /usr/bin/php84 /usr/bin/php
+    && ln -sf /usr/bin/php85 /usr/bin/php
 
 COPY docker/column-statistics.cnf /etc/mysql/conf.d/column-statistics.cnf
 
 # Where apache's PID lives
 RUN mkdir -p /run/apache2 && chown apache:apache /run/apache2
 
-RUN sed -i 's/variables_order = .*/variables_order = "EGPCS"/' /etc/php84/php.ini
-RUN sed -i 's/session.upload_progress.enabled = .*/session.upload_progress.enabled = 0/' /etc/php84/php.ini
+RUN sed -i 's/variables_order = .*/variables_order = "EGPCS"/' /etc/php85/php.ini
+RUN sed -i 's/session.upload_progress.enabled = .*/session.upload_progress.enabled = 0/' /etc/php85/php.ini
 COPY  docker/000-default-2.4.conf /etc/apache2/conf.d/default.conf
 # Apache Limits Defaults
 COPY  docker/apache-limits.conf /etc/apache2/conf.d/limits.conf

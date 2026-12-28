@@ -651,6 +651,8 @@ class Component extends SnipeModel implements Checkoutable, Importable
             // NOTE: doing this will add a 'pseudo-attribute' to the component in question, so we need to _remove_ this
             // before we save - so that gets handled in the 'saving' callback defined in the 'booted' method, above.
             $this->sum_unconstrained_assets = $this->unconstrainedAssets()->sum('assigned_qty') ?? 0;
+            // Validation can call this after that callback has run. Marking the value as original keeps it out of the update.
+            $this->syncOriginalAttribute('sum_unconstrained_assets');
         }
 
         return $this->sum_unconstrained_assets ?? 0;

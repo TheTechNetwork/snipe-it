@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Setting;
+use App\Notifications\Concerns\BuildsTeamsCards;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
@@ -16,11 +17,10 @@ use NotificationChannels\GoogleChat\GoogleChatMessage;
 use NotificationChannels\GoogleChat\Section;
 use NotificationChannels\GoogleChat\Widgets\KeyValue;
 use NotificationChannels\MicrosoftTeams\MicrosoftTeamsChannel;
-use NotificationChannels\MicrosoftTeams\MicrosoftTeamsMessage;
 
 class AuditNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use BuildsTeamsCards, Queueable;
 
     /**
      * Create a new notification instance.
@@ -95,13 +95,14 @@ class AuditNotification extends Notification implements ShouldQueue
 
         $webhookEndpoint = Setting::getSettings()->webhook_endpoint;
         if (! Str::contains($webhookEndpoint, 'workflows')) {
-            return MicrosoftTeamsMessage::create()
-                ->to($webhookEndpoint)
-                ->type('success')
-                ->title(class_basename($item).' '.trans('general.audited'))
-                ->addStartGroupToSection('activityText')
-                ->fact(trans('mail.asset'), $item)
-                ->fact(trans('general.administrator'), $admin_user->present()->viewUrl().'|'.$admin_user->display_name);
+            return self::teamsCard(
+                $webhookEndpoint,
+                class_basename($item).' '.trans('general.audited'),
+                [
+                    trans('mail.asset') => (string) $item->display_name,
+                    trans('general.administrator') => $admin_user->present()->viewUrl().'|'.$admin_user->display_name,
+                ],
+            );
         }
         $message = class_basename(get_class($params['item'])).trans('general.audited_by').' '.$admin_user->display_name;
         $details = [

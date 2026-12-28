@@ -30,7 +30,7 @@ require('ekko-lightbox') //TODO - this doesn't seem jquery-ish, we might need to
 require('./extensions/pGenerator.jquery'); //WEIRD, but works
 //require('chart.js') // Weirdly, this seems to "just work." Without this line, the dashboard blows up
 // but it's *HUGE* - and we only use it one place. So we're taking it out of the bundle
-window.SignaturePad = require('./signature_pad'); //ALSO WEIRD - but works
+require('./signature_pad'); // sets window.SignaturePad
 require('jquery-validation')
 window.List = require('list.js')
 window.ClipboardJS = require('clipboard')

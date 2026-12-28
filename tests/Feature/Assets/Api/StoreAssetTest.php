@@ -965,7 +965,7 @@ class StoreAssetTest extends TestCase
         $this->assertEquals($asset->asset_tag, '1234');
         $image_data = Storage::disk('public')->get(app('assets_upload_path').e($asset->image));
         // $this->assertEquals('3d67fb99a0b6926e350f7b71397525d7a6b936c1', sha1($image_data)); //this doesn't work because the image gets resized - use the resized hash instead
-        $this->assertEquals('db2e13ba04318c99058ca429d67777322f48566b', sha1($image_data));
+        $this->assertEquals('dfd9605d034a3152f392bf10131f2125b1ff4616', sha1($image_data));
     }
 
     public function test_api_rejects_asset_create_without_serial_when_model_requires_serial(): void

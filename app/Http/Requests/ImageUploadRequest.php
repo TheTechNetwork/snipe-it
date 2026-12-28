@@ -30,10 +30,10 @@ class ImageUploadRequest extends Request
     public function rules()
     {
         // Dimensions caps run via getimagesize() (header-read only, no raster
-        // decode), so they fire before Image::make() gets to allocate a
+        // decode), so they fire before ImageManager::read() gets to allocate a
         // decompressed pixel buffer. Without them, a tiny solid-color PNG
         // with large declared dimensions decodes to many hundreds of
-        // megabytes of RGBA before resize() ever runs. SVGs are hard-skipped
+        // megabytes of RGBA before scaleDown() ever runs. SVGs are hard-skipped
         // by the dimensions validator - they go through the sanitizer,
         // not GD/ImageMagick.
         //

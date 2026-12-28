@@ -2,10 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Models\Company;
 use App\Models\Consumable;
 use App\Models\Setting;
 use App\Models\User;
-use App\Models\Company;
+use App\Notifications\Concerns\BuildsTeamsCards;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Channels\SlackWebhookChannel;
@@ -18,27 +19,24 @@ use NotificationChannels\GoogleChat\GoogleChatMessage;
 use NotificationChannels\GoogleChat\Section;
 use NotificationChannels\GoogleChat\Widgets\KeyValue;
 use NotificationChannels\MicrosoftTeams\MicrosoftTeamsChannel;
-use NotificationChannels\MicrosoftTeams\MicrosoftTeamsMessage;
 
 class CheckoutConsumableNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use BuildsTeamsCards, Queueable;
 
     public $qty;
 
     /**
      * Create a new notification instance.
-     *
      */
     public function __construct(
         public Consumable $item,
         public $target,
         public User $admin,
         public $acceptance,
-        public                 $note,
+        public $note,
         public Company|Setting $webhookSource,
-    )
-    {
+    ) {
         $this->qty = $item->checkout_qty;
     }
 
@@ -107,18 +105,18 @@ class CheckoutConsumableNotification extends Notification implements ShouldQueue
         $item = $this->item;
         $note = $this->note;
 
-        if (!Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
-            return MicrosoftTeamsMessage::create()
-                ->to($this->webhookSource->webhook_endpoint)
-                ->type('success')
-                ->addStartGroupToSection('activityTitle')
-                ->title(trans('mail.Consumable_checkout_notification'))
-                ->addStartGroupToSection('activityText')
-                ->fact(htmlspecialchars_decode($item->display_name), '', 'activityTitle')
-                ->fact(trans('mail.Consumable_checkout_notification').' by ', (string) ($admin?->display_name ?? ''))
-                ->fact(trans('mail.assigned_to'), (string) ($target?->display_name ?? ''))
-                ->fact(trans('admin/consumables/general.remaining'), (string) $item->numRemaining())
-                ->fact(trans('mail.notes'), $note ?: '');
+        if (! Str::contains($this->webhookSource->webhook_endpoint, 'workflows')) {
+            return self::teamsCard(
+                $this->webhookSource->webhook_endpoint,
+                trans('mail.Consumable_checkout_notification'),
+                [
+                    trans('mail.Consumable_checkout_notification').' by ' => (string) ($admin?->display_name ?? ''),
+                    trans('mail.assigned_to') => (string) ($target?->display_name ?? ''),
+                    trans('admin/consumables/general.remaining') => (string) $item->numRemaining(),
+                    trans('mail.notes') => $note ?: '',
+                ],
+                htmlspecialchars_decode($item->display_name),
+            );
         }
 
         $message = trans('mail.Consumable_checkout_notification');
